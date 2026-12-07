@@ -6,6 +6,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
+from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN
 from .filters import visibility
@@ -62,6 +63,17 @@ def device_domains(hass: HomeAssistant, device: dr.DeviceEntry) -> list[str]:
     return domains
 
 
+def integration_types(hass: HomeAssistant, domains: list[str]) -> dict[str, str | None]:
+    """integration_type of each domain from its manifest (None if unknown)."""
+    types: dict[str, str | None] = {}
+    for domain in domains:
+        try:
+            types[domain] = async_get_loaded_integration(hass, domain).integration_type
+        except Exception:
+            types[domain] = None
+    return types
+
+
 def snapshot(device: dr.DeviceEntry) -> dict[str, Any]:
     """What we keep of the device, to recognise a passport left orphan."""
     return {
@@ -98,6 +110,7 @@ def list_devices(
             "sw_version": device.sw_version or "",
             "hw_version": device.hw_version or "",
             "integrations": domains,
+            "integration_types": integration_types(hass, domains),
             "suggested_communication": suggest_communication(device, domains),
             "disabled": device.disabled_by is not None,
         }

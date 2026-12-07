@@ -79,6 +79,42 @@ SOFTWARE_DOMAINS = frozenset(
         "backupcheckup",
         "hestia",
         "hestia_fb",
+        "hestia_comfort",
+        "hestia_energy",
+        "hestia_weather",
+        "adguard",
+        "aqara_advanced_lighting",
+        "velair",
+        "bring",
+        "caldav",
+        "epic_games_store",
+        "fastdotcom",
+        "feedreader",
+        "google_translate",
+        "holiday",
+        "marees_france",
+        "marketplace",
+        "open_meteo_local",
+        "openmeteo_marine",
+        "outdoor_environment",
+        "parcelapp",
+        "proximity",
+        "radio_browser",
+        "smtp",
+        "speedtestdotnet",
+        "steam_online",
+        "time_date",
+        "blitzortung",
+        "mcp_server",
+        "go2rtc",
+        "analytics",
+        "shopping_list",
+        "kodi",
+        "dlna_dmr",
+        "dlna_dms",
+        "homekit",
+        "pilot_wire_climate",
+        "climate_template",
         # SDR integrations
         "device_passport",
         "entity_brief",
@@ -97,6 +133,13 @@ SOFTWARE_DOMAINS = frozenset(
     }
 )
 
+# Integrations declared as service, system or helper in their manifest are
+# software too, except the ones that carry real devices (MQTT for Zigbee2MQTT…).
+SOFTWARE_TYPES = frozenset({"service", "system", "helper"})
+TRANSPORT_DOMAINS = frozenset(
+    {"mqtt", "matter", "zha", "zwave_js", "esphome", "knx", "modbus", "deconz", "tasmota"}
+)
+
 # Virtualisation: VMs, containers, hypervisor views.
 VIRTUAL_DOMAINS = frozenset({"proxmoxve", "proxmox", "vmware", "virtualbox"})
 
@@ -110,12 +153,31 @@ MODEL_RULES: tuple[tuple[str, str, str], ...] = (
     ("", "marine weather", "software"),
     ("", "outdoor environment", "software"),
     ("", "backup health", "software"),
+    ("", "cifs", "software"),
+    ("", "nfs", "software"),
 )
 
 REASONS = ("network", "software", "virtual", "user_device", "user_integration")
 
 
-def builtin_reason(manufacturer: str, model: str, domains: list[str]) -> str | None:
+def _kind(domain: str, types: dict[str, str | None]) -> str:
+    if domain in NETWORK_DOMAINS:
+        return "network"
+    if domain in VIRTUAL_DOMAINS:
+        return "virtual"
+    if domain in SOFTWARE_DOMAINS:
+        return "software"
+    if domain not in TRANSPORT_DOMAINS and types.get(domain) in SOFTWARE_TYPES:
+        return "software"
+    return "hardware"
+
+
+def builtin_reason(
+    manufacturer: str,
+    model: str,
+    domains: list[str],
+    types: dict[str, str | None] | None = None,
+) -> str | None:
     """Reason to hide from the built-in rules, or None to keep visible."""
     maker = manufacturer.casefold()
     mod = model.casefold()
@@ -124,15 +186,12 @@ def builtin_reason(manufacturer: str, model: str, domains: list[str]) -> str | N
             return reason
     if any(word in maker or word in mod for word in VIRTUAL_WORDS):
         return "virtual"
-    reason = None
-    if domains:
-        if all(d in VIRTUAL_DOMAINS for d in domains):
-            reason = "virtual"
-        elif all(d in NETWORK_DOMAINS for d in domains):
-            reason = "network"
-        elif all(d in SOFTWARE_DOMAINS | NETWORK_DOMAINS | VIRTUAL_DOMAINS for d in domains):
-            reason = "software"
-    return reason
+    kinds = {_kind(domain, types or {}) for domain in domains}
+    if not kinds or "hardware" in kinds or (kinds == {"virtual"} and mod == "node"):
+        return None  # a hypervisor node is a physical machine
+    if len(kinds) == 1 and kinds <= {"network", "virtual"}:
+        return next(iter(kinds))
+    return "software"
 
 
 def visibility(
@@ -155,5 +214,7 @@ def visibility(
     remaining = [d for d in domains if domain_choices.get(d) != "show"]
     if domains and not remaining:
         return (False, None)
-    reason = builtin_reason(device["manufacturer"], device["model"], remaining)
+    reason = builtin_reason(
+        device["manufacturer"], device["model"], remaining, device.get("integration_types")
+    )
     return (reason is not None, reason)
