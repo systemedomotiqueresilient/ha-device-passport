@@ -24,13 +24,23 @@ def test_builtin_rules_on_real_examples() -> None:
     # Virtual
     assert builtin_reason("QEMU", "QEMU HARDDISK", ["partition_map"]) == "virtual"
     assert builtin_reason("OpenMediaVault", "QEMU Virtual CPU version 2.5+", ["omv"]) == "virtual"
-    assert builtin_reason("", "Node", ["proxmoxve"]) == "virtual"
+    assert builtin_reason("", "Node", ["proxmoxve"]) is None  # physical host
+    assert builtin_reason("Proxmox", "LXC", ["proxmoxve"]) == "virtual"
+    assert builtin_reason("OpenMediaVault", "cifs", ["omv"]) == "software"
+    assert builtin_reason("", "", ["ping", "wake_on_lan"]) == "network"
+    assert builtin_reason("", "", ["ping", "adguard"]) == "software"
     # Real hardware stays visible
     assert builtin_reason("SONOFF", "Contact sensor", ["mqtt"]) is None
     assert builtin_reason("Synology", "DS216se", ["synology_dsm"]) is None
     assert builtin_reason("Unknown", "CT240BX500SSD1", ["synology_dsm"]) is None
     assert builtin_reason("Nabu Casa", "Home Assistant Connect ZBT-2", ["zha"]) is None
     assert builtin_reason("", "", []) is None
+    # Unknown custom integration: its manifest type decides; MQTT stays hardware
+    assert builtin_reason("X", "Y", ["new_cloud_service"], {"new_cloud_service": "service"}) == (
+        "software"
+    )
+    assert builtin_reason("X", "Y", ["new_hub"], {"new_hub": "hub"}) is None
+    assert builtin_reason("SONOFF", "SNZB-02P", ["mqtt"], {"mqtt": "service"}) is None
     # A host seen by ping AND by a hardware integration stays visible
     assert builtin_reason("Meross", "mss210-un", ["ping", "meross_lan"]) is None
 
