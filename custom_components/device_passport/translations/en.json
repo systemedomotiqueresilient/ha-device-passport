@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Device Passport",
+        "description": "Choose the folder for the invoice files. The light data (passports) is always in the Home Assistant backup; the files stay in this folder, which you can include or not in your backups, or mount on a NAS (Settings > System > Storage > Network storage).",
+        "data": {
+          "storage_path": "Folder for the invoice files",
+          "scan_interval": "Inbox scan interval",
+          "size_warning": "Large file warning"
+        },
+        "data_description": {
+          "storage_path": "On Home Assistant OS, /share/device_passport is recommended. Drop invoices in its inbox subfolder; they are filed automatically.",
+          "scan_interval": "How often the inbox is checked. A file is taken once it has not changed between two scans.",
+          "size_warning": "Above this size, the invoice is accepted but marked as large (for example a scan at a very high resolution)."
+        }
+      }
+    },
+    "error": {
+      "not_absolute": "Give an absolute path, starting with /.",
+      "not_writable": "This folder cannot be created or written to."
+    },
+    "abort": {
+      "single_instance_allowed": "Device Passport is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Device Passport options",
+        "description": "Changing the folder does not move the existing files: move the folder content yourself, then set the new path.",
+        "data": {
+          "storage_path": "Folder for the invoice files",
+          "scan_interval": "Inbox scan interval",
+          "size_warning": "Large file warning"
+        },
+        "data_description": {
+          "storage_path": "On Home Assistant OS, /share/device_passport is recommended. Drop invoices in its inbox subfolder; they are filed automatically.",
+          "scan_interval": "How often the inbox is checked. A file is taken once it has not changed between two scans.",
+          "size_warning": "Above this size, the invoice is accepted but marked as large (for example a scan at a very high resolution)."
+        }
+      }
+    },
+    "error": {
+      "not_absolute": "Give an absolute path, starting with /.",
+      "not_writable": "This folder cannot be created or written to."
+    }
+  },
+  "issues": {
+    "invoices_to_classify": {
+      "title": "Device Passport: {count} invoice(s) to classify",
+      "description": "{count} invoice(s) are linked to no device yet. Open the Device Passport panel, Invoices tab, to link them or set them aside."
+    }
+  },
+  "exceptions": {
+    "storage_unavailable": {
+      "message": "The invoice folder {path} is not available ({error}). Home Assistant will retry."
+    }
+  }
+}

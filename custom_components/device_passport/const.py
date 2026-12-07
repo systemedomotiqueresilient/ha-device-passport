@@ -1,0 +1,76 @@
+"""Constants for Device Passport."""
+
+from __future__ import annotations
+
+from typing import Final
+
+DOMAIN: Final = "device_passport"
+VERSION: Final = "0.1.0"
+
+# Options
+CONF_STORAGE_PATH: Final = "storage_path"
+CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_SIZE_WARNING: Final = "size_warning"
+
+DEFAULT_SHARE_PATH: Final = "/share/device_passport"
+DEFAULT_SCAN_INTERVAL: Final = 5  # minutes
+DEFAULT_SIZE_WARNING: Final = 10  # MB
+MIN_SCAN_INTERVAL: Final = 1
+MAX_SCAN_INTERVAL: Final = 60
+MIN_SIZE_WARNING: Final = 1
+MAX_SIZE_WARNING: Final = 200
+
+# Hard limit for one uploaded file (bytes)
+MAX_UPLOAD_BYTES: Final = 100 * 1024 * 1024
+
+# Storage (.storage) for the light metadata
+STORAGE_KEY: Final = f"{DOMAIN}.data"
+STORAGE_VERSION: Final = 1
+
+# Folder layout inside the storage path
+DIR_INBOX: Final = "inbox"
+DIR_INVOICES: Final = "invoices"
+DIR_DUPLICATES: Final = "_duplicates"  # inside inbox
+DIR_REJECTED: Final = "_rejected"  # inside inbox
+
+ALLOWED_EXTENSIONS: Final = {
+    ".pdf": "application/pdf",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+}
+
+# Frontend
+PANEL_URL_PATH: Final = "device-passport"
+PANEL_ELEMENT: Final = "device-passport-panel"
+PANEL_ICON: Final = "mdi:passport"
+PANEL_TITLE: Final = "Device Passport"
+STATIC_URL: Final = "/device_passport_static"
+
+# HTTP API
+UPLOAD_URL: Final = "/api/device_passport/upload"
+INVOICE_URL: Final = "/api/device_passport/invoice/{sha}"
+
+# Repairs
+ISSUE_TO_CLASSIFY: Final = "invoices_to_classify"
+
+# Passport field values
+WIRING_VALUES: Final = ("", "neutral_required", "no_neutral", "both")
+LOCAL_CONTROL_VALUES: Final = ("", "local", "cloud_only", "after_flash")
+COMMUNICATION_VALUES: Final = (
+    "ethernet",
+    "knx",
+    "modbus",
+    "wired_other",
+    "zigbee",
+    "zwave",
+    "wifi",
+    "bluetooth",
+    "thread",
+    "matter_wifi",
+    "matter_thread",
+    "proprietary_rf",
+    "other",
+)
+
+DATA_GLOBAL: Final = f"{DOMAIN}_global"

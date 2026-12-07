@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Device Passport",
+        "description": "Choisissez le dossier des factures. Les données légères (les fiches) sont toujours dans la sauvegarde de Home Assistant ; les fichiers restent dans ce dossier, que vous pouvez inclure ou non dans vos sauvegardes, ou monter sur un NAS (Paramètres > Système > Stockage > Stockage réseau).",
+        "data": {
+          "storage_path": "Dossier des factures",
+          "scan_interval": "Intervalle de scan du dossier de dépôt",
+          "size_warning": "Seuil d'alerte de taille"
+        },
+        "data_description": {
+          "storage_path": "Sur Home Assistant OS, /share/device_passport est recommandé. Déposez les factures dans son sous-dossier inbox : elles sont classées automatiquement.",
+          "scan_interval": "Fréquence de vérification du dossier de dépôt. Un fichier est pris en compte quand il n'a pas changé entre deux scans.",
+          "size_warning": "Au-delà de cette taille, la facture est acceptée mais signalée comme lourde (par exemple un scan en très haute résolution)."
+        }
+      }
+    },
+    "error": {
+      "not_absolute": "Indiquez un chemin absolu, qui commence par /.",
+      "not_writable": "Ce dossier ne peut pas être créé ou n'est pas accessible en écriture."
+    },
+    "abort": {
+      "single_instance_allowed": "Device Passport est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options de Device Passport",
+        "description": "Changer de dossier ne déplace pas les fichiers existants : déplacez vous-même le contenu du dossier, puis indiquez le nouveau chemin.",
+        "data": {
+          "storage_path": "Dossier des factures",
+          "scan_interval": "Intervalle de scan du dossier de dépôt",
+          "size_warning": "Seuil d'alerte de taille"
+        },
+        "data_description": {
+          "storage_path": "Sur Home Assistant OS, /share/device_passport est recommandé. Déposez les factures dans son sous-dossier inbox : elles sont classées automatiquement.",
+          "scan_interval": "Fréquence de vérification du dossier de dépôt. Un fichier est pris en compte quand il n'a pas changé entre deux scans.",
+          "size_warning": "Au-delà de cette taille, la facture est acceptée mais signalée comme lourde (par exemple un scan en très haute résolution)."
+        }
+      }
+    },
+    "error": {
+      "not_absolute": "Indiquez un chemin absolu, qui commence par /.",
+      "not_writable": "Ce dossier ne peut pas être créé ou n'est pas accessible en écriture."
+    }
+  },
+  "issues": {
+    "invoices_to_classify": {
+      "title": "Device Passport : {count} facture(s) à classer",
+      "description": "{count} facture(s) ne sont rattachées à aucun appareil. Ouvrez le panneau Device Passport, onglet Factures, pour les rattacher ou les écarter."
+    }
+  },
+  "exceptions": {
+    "storage_unavailable": {
+      "message": "Le dossier des factures {path} n'est pas disponible ({error}). Home Assistant réessaiera."
+    }
+  }
+}

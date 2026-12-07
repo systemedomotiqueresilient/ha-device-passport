@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0 — 2026-12-09
+
+First version.
+
+- One passport per Home Assistant device: purchase date, shop, price, end of warranty, serial number, notes.
+- Wiring (neutral required / no neutral / both), minimum load, bypass required.
+- Communication (multiple values, suggested from the device's integration) and local control.
+- Manufacturer link and several shop links, clickable.
+- Invoices stored once (SHA-256) and linked to several devices; duplicates set aside.
+- Inbox folder scanned periodically (file taken once stable) and multiple upload from the panel, through the same pipeline.
+- Repair while invoices are linked to no device.
+- Orphan passports can be moved to a re-paired device.
+- Sidebar panel (administrators), FR/EN.
+- Diagnostics (counts only), brand icon.
