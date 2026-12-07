@@ -45,6 +45,13 @@ const I18N = {
     c_thread: "Thread", c_matter_wifi: "Matter over Wi-Fi", c_matter_thread: "Matter over Thread",
     c_proprietary_rf: "Proprietary radio (433/868 MHz, io, RTS…)", c_other: "Other",
     count_invoices: "{n} invoice(s)", version: "Version {v}",
+    hidden_count: "{n} device(s) hidden by the filters", show_hidden: "Show hidden devices",
+    r_network: "Network probe", r_software: "Software or service", r_virtual: "Virtual",
+    r_user_device: "Hidden by you", r_user_integration: "Integration hidden",
+    display: "Display in Device Passport", shown: "Visible", hidden_by: "Hidden: {r}",
+    hide_device: "Hide this device", show_device: "Always show this device",
+    auto_device: "Back to automatic filters", hide_domain: "Hide every device of {d}",
+    show_domain: "Stop hiding {d}", auto_domain: "Automatic filters for {d}", always_shown: "A device with a passport is never hidden.",
     e_invalid_url: "an address must start with http:// or https://", e_invalid_date: "invalid date",
     e_invalid_number: "invalid number", e_invalid_choice: "invalid choice",
     e_target_has_passport: "this device already has a passport", e_invoice_linked: "this invoice is still linked",
@@ -90,6 +97,13 @@ const I18N = {
     c_thread: "Thread", c_matter_wifi: "Matter over Wi-Fi", c_matter_thread: "Matter over Thread",
     c_proprietary_rf: "Radio propriétaire (433/868 MHz, io, RTS…)", c_other: "Autre",
     count_invoices: "{n} facture(s)", version: "Version {v}",
+    hidden_count: "{n} appareil(s) masqué(s) par les filtres", show_hidden: "Afficher les appareils masqués",
+    r_network: "Sonde réseau", r_software: "Logiciel ou service", r_virtual: "Virtuel",
+    r_user_device: "Masqué par vous", r_user_integration: "Intégration masquée",
+    display: "Affichage dans Device Passport", shown: "Visible", hidden_by: "Masqué : {r}",
+    hide_device: "Masquer cet appareil", show_device: "Toujours afficher cet appareil",
+    auto_device: "Revenir aux filtres automatiques", hide_domain: "Masquer tous les appareils de {d}",
+    show_domain: "Ne plus masquer {d}", auto_domain: "Filtres automatiques pour {d}", always_shown: "Un appareil qui a une fiche n'est jamais masqué.",
     e_invalid_url: "une adresse doit commencer par http:// ou https://", e_invalid_date: "date invalide",
     e_invalid_number: "nombre invalide", e_invalid_choice: "choix invalide",
     e_target_has_passport: "cet appareil a déjà une fiche", e_invoice_linked: "cette facture est encore rattachée",
@@ -190,7 +204,7 @@ class DevicePassportPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._state = { view: "devices", filter: "all", search: "", selected: null, editing: false, message: "" };
+    this._state = { view: "devices", filter: "all", search: "", selected: null, editing: false, message: "", showHidden: false };
     this._data = null;
     this._loading = false;
   }
@@ -314,11 +328,23 @@ class DevicePassportPanel extends HTMLElement {
           ["all", "with", "without", "orphans"].map((f) =>
             h("option", { value: f, selected: this._state.filter === f }, this.t(`f_${f}`)))),
       ),
+      this._hiddenToggle(fill),
     ));
     fill();
     wrap.append(listBox);
     return wrap;
   }
+
+  _hiddenToggle(fill) {
+    const count = this._data.devices.filter((d) => d.hidden).length;
+    if (!count) return "";
+    return h("div", { class: "checks", style: "margin-top:4px" }, h("label", {},
+      h("input", { type: "checkbox", checked: this._state.showHidden,
+        onchange: (ev) => { this._state.showHidden = ev.target.checked; fill(); } }),
+      `${this.t("show_hidden")} — ${this.t("hidden_count", { n: count })}`));
+  }
+
+  _visibleDevices() { return this._data.devices.filter((d) => !d.hidden); }
 
   _filteredDevices() {
     const { passports, orphans, devices } = this._data;
@@ -328,6 +354,7 @@ class DevicePassportPanel extends HTMLElement {
       items = orphans.map((id) => ({ id, orphan: true, ...passports[id].snapshot, area: "" }));
     } else {
       items = devices.filter((d) => {
+        if (d.hidden && !this._state.showHidden) return false;
         if (this._state.filter === "with") return passports[d.id];
         if (this._state.filter === "without") return !passports[d.id];
         return true;
@@ -345,6 +372,7 @@ class DevicePassportPanel extends HTMLElement {
     else if (passport) badges.push(h("span", { class: "badge ok" }, this.t("passport")));
     if (passport?.invoices.length) badges.push(h("span", { class: "badge" }, this.t("count_invoices", { n: passport.invoices.length })));
     if (passport?.wiring) badges.push(h("span", { class: "badge strong" }, this.t(`w_${passport.wiring}`)));
+    if (item.hidden) badges.push(h("span", { class: "badge" }, this.t("hidden_by", { r: this.t(`r_${item.hidden_reason}`) })));
     const sub = [item.manufacturer, item.model, item.area].filter(Boolean).join(" · ");
     return h("div", { class: "list-item", onclick: () => this._set({ selected: item.id, editing: false, message: "" }) },
       h("div", {}, h("div", {}, item.name || item.id), h("div", { class: "muted" }, sub)),
@@ -367,7 +395,7 @@ class DevicePassportPanel extends HTMLElement {
       h("button", { class: "btn flat", onclick: () => this._set({ selected: null, editing: false, message: "" }) }, `← ${this.t("back")}`),
       h("strong", {}, this._deviceName(id))));
     if (!device) wrap.append(this._renderOrphan(id));
-    else wrap.append(this._renderIdentity(device));
+    else wrap.append(this._renderIdentity(device), this._renderDisplay(device));
     if (this._state.editing && device) {
       wrap.append(this._renderForm(id, device, passport));
     } else {
@@ -386,8 +414,40 @@ class DevicePassportPanel extends HTMLElement {
       h("dl", {}, rows.map(([k, v]) => [h("dt", {}, this.t(k)), h("dd", {}, v)])));
   }
 
+  _renderDisplay(device) {
+    const card = h("div", { class: "card" }, h("h2", {}, this.t("display")));
+    if (this._data.passports[device.id]) {
+      card.append(h("div", { class: "muted" }, this.t("always_shown")));
+      return card;
+    }
+    card.append(h("div", { style: "margin-bottom:6px" }, device.hidden
+      ? h("span", { class: "badge" }, this.t("hidden_by", { r: this.t(`r_${device.hidden_reason}`) }))
+      : h("span", { class: "badge ok" }, this.t("shown"))));
+    const choice = this._data.visibility.devices[device.id];
+    const row = h("div", { class: "row" });
+    const send = (extra, mode) => this._ws({ type: "device_passport/visibility", mode, ...extra }, this.t("saved"));
+    if (choice) row.append(h("button", { class: "btn flat", onclick: () => send({ device_id: device.id }, "auto") }, this.t("auto_device")));
+    if (choice !== "hide") row.append(h("button", { class: "btn flat", onclick: () => send({ device_id: device.id }, "hide") }, this.t("hide_device")));
+    if (choice !== "show" && device.hidden) row.append(h("button", { class: "btn flat", onclick: () => send({ device_id: device.id }, "show") }, this.t("show_device")));
+    for (const domain of device.integrations) {
+      const domainChoice = this._data.visibility.domains[domain];
+      const builtinHidden = device.hidden && ["network", "software", "virtual"].includes(device.hidden_reason);
+      if (domainChoice === "hide") {
+        row.append(h("button", { class: "btn flat", onclick: () => send({ domain }, "auto") }, this.t("show_domain", { d: domain })));
+      } else if (domainChoice === "show") {
+        row.append(h("button", { class: "btn flat", onclick: () => send({ domain }, "auto") }, this.t("auto_domain", { d: domain })));
+      } else if (builtinHidden) {
+        row.append(h("button", { class: "btn flat", onclick: () => send({ domain }, "show") }, this.t("show_domain", { d: domain })));
+      } else {
+        row.append(h("button", { class: "btn flat", onclick: () => send({ domain }, "hide") }, this.t("hide_domain", { d: domain })));
+      }
+    }
+    card.append(row);
+    return card;
+  }
+
   _renderOrphan(id) {
-    const free = this._data.devices.filter((d) => !this._data.passports[d.id]);
+    const free = this._visibleDevices().filter((d) => !this._data.passports[d.id]);
     const select = h("select", {}, h("option", { value: "" }, this.t("choose_new")),
       free.map((d) => h("option", { value: d.id }, [d.name, d.manufacturer, d.model].filter(Boolean).join(" · "))));
     return h("div", { class: "card" },
@@ -621,7 +681,7 @@ class DevicePassportPanel extends HTMLElement {
       h("div", { class: "muted" }, inv.linked.length
         ? this.t("linked_to", { names: inv.linked.map((d) => this._deviceName(d)).join(", ") })
         : this.t("not_linked")));
-    const devices = this._data.devices.filter((d) => !inv.linked.includes(d.id));
+    const devices = this._data.devices.filter((d) => (!d.hidden || this._data.passports[d.id]) && !inv.linked.includes(d.id));
     const select = h("select", {}, h("option", { value: "" }, this.t("choose_device")),
       devices.map((d) => h("option", { value: d.id }, [d.name, d.manufacturer, d.area].filter(Boolean).join(" · "))));
     const actions = h("div", { class: "row", style: "margin-top:4px" },

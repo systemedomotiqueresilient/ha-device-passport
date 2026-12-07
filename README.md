@@ -22,6 +22,7 @@ devices as needed.
   - send several files at once from the panel.
 - **Invoices to classify**: a repair stays open while some invoices are linked to no device.
 - **Re-paired module**: a passport left orphan (device removed or paired again) can be moved to the new device, history included.
+- **Internal filters**: what is not a device you bought is hidden automatically: network probes (Ping, Wake on LAN), software and services (backup locations, weather, helpers, Zigbee2MQTT bridge, SDR integrations…), virtual devices (QEMU disks, Proxmox). A device with a passport is never hidden. In a device's page you can always show or hide it, or hide every device of an integration; the *Show hidden devices* box lists them with the reason.
 - Administrators only. Nothing leaves your network.
 
 ## Installation
@@ -103,6 +104,7 @@ d'appareils que nécessaire.
   - envoi de plusieurs fichiers d'un coup depuis le panneau.
 - **Factures à classer** : une réparation reste ouverte tant qu'une facture n'est rattachée à aucun appareil.
 - **Module réappairé** : une fiche orpheline peut être déplacée vers le nouvel appareil, avec son historique.
+- **Filtres internes** : ce qui n'est pas un appareil acheté est masqué automatiquement : sondes réseau (Ping, Wake on LAN), logiciels et services (emplacements de sauvegarde, météo, entrées d'aide, pont Zigbee2MQTT, intégrations SDR…), appareils virtuels (disques QEMU, Proxmox). Un appareil qui a une fiche n'est jamais masqué. Dans la page d'un appareil, vous pouvez toujours l'afficher ou le masquer, ou masquer tous les appareils d'une intégration ; la case *Afficher les appareils masqués* les liste avec la raison.
 - Réservé aux administrateurs. Rien ne sort de votre réseau.
 
 ### Installation

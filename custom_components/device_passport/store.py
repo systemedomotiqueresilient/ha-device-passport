@@ -127,15 +127,25 @@ class PassportStore:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.passports: dict[str, dict[str, Any]] = {}
         self.invoices: dict[str, dict[str, Any]] = {}
+        self.visibility: dict[str, dict[str, str]] = {"devices": {}, "domains": {}}
 
     async def async_load(self) -> None:
         """Load data from disk."""
         data = await self._store.async_load() or {}
         self.passports = data.get("passports", {})
         self.invoices = data.get("invoices", {})
+        visibility = data.get("visibility", {})
+        self.visibility = {
+            "devices": dict(visibility.get("devices", {})),
+            "domains": dict(visibility.get("domains", {})),
+        }
 
     def _data_to_save(self) -> dict[str, Any]:
-        return {"passports": self.passports, "invoices": self.invoices}
+        return {
+            "passports": self.passports,
+            "invoices": self.invoices,
+            "visibility": self.visibility,
+        }
 
     def schedule_save(self) -> None:
         """Save soon (debounced)."""
@@ -187,6 +197,16 @@ class PassportStore:
         passport["snapshot"] = snapshot
         passport["updated_at"] = dt_util.utcnow().isoformat()
         self.passports[new_device_id] = passport
+        self.schedule_save()
+
+    def set_visibility(self, kind: str, key: str, mode: str) -> None:
+        """Remember the user's choice: kind 'devices' or 'domains', mode show/hide/auto."""
+        if kind not in ("devices", "domains") or mode not in ("show", "hide", "auto"):
+            raise PassportError("invalid_choice")
+        if mode == "auto":
+            self.visibility[kind].pop(key, None)
+        else:
+            self.visibility[kind][key] = mode
         self.schedule_save()
 
     # Invoices ------------------------------------------------------------
