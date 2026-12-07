@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 
 from .const import DOMAIN
+from .filters import visibility
 
 # Integration domain -> communication value
 DOMAIN_COMMUNICATION = {
@@ -71,8 +72,14 @@ def snapshot(device: dr.DeviceEntry) -> dict[str, Any]:
     }
 
 
-def list_devices(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """Every physical device of Home Assistant, for the panel."""
+def list_devices(
+    hass: HomeAssistant,
+    passports: dict[str, Any] | None = None,
+    settings: dict[str, dict[str, str]] | None = None,
+) -> list[dict[str, Any]]:
+    """Every device of Home Assistant, with what the internal filters decide."""
+    passports = passports or {}
+    settings = settings or {}
     dev_reg = dr.async_get(hass)
     area_reg = ar.async_get(hass)
     devices = []
@@ -83,19 +90,19 @@ def list_devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         if domains == [DOMAIN]:
             continue
         area = area_reg.async_get_area(device.area_id) if device.area_id else None
-        devices.append(
-            {
-                "id": device.id,
-                **snapshot(device),
-                "area": area.name if area else "",
-                "serial_number": device.serial_number or "",
-                "sw_version": device.sw_version or "",
-                "hw_version": device.hw_version or "",
-                "integrations": domains,
-                "suggested_communication": suggest_communication(device, domains),
-                "disabled": device.disabled_by is not None,
-            }
-        )
+        item = {
+            "id": device.id,
+            **snapshot(device),
+            "area": area.name if area else "",
+            "serial_number": device.serial_number or "",
+            "sw_version": device.sw_version or "",
+            "hw_version": device.hw_version or "",
+            "integrations": domains,
+            "suggested_communication": suggest_communication(device, domains),
+            "disabled": device.disabled_by is not None,
+        }
+        item["hidden"], item["hidden_reason"] = visibility(item, device.id in passports, settings)
+        devices.append(item)
     devices.sort(key=lambda item: item["name"].casefold())
     return devices
 

@@ -28,6 +28,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_scan,
         ws_discard,
         ws_reattach,
+        ws_visibility,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -54,7 +55,7 @@ def _device_or_error(
 
 
 def _payload(hass: HomeAssistant, data: DevicePassportData) -> dict[str, Any]:
-    devices = list_devices(hass)
+    devices = list_devices(hass, data.store.passports, data.store.visibility)
     known = {device["id"] for device in devices}
     library = data.library
     invoices = [
@@ -69,6 +70,7 @@ def _payload(hass: HomeAssistant, data: DevicePassportData) -> dict[str, Any]:
         "orphans": [device_id for device_id in data.store.passports if device_id not in known],
         "invoices": invoices,
         "unclassified": data.store.unclassified(),
+        "visibility": data.store.visibility,
         "settings": {
             "storage_path": str(library.base),
             "inbox": str(library.inbox),
@@ -214,5 +216,29 @@ def ws_reattach(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         data.store.reattach(msg["from_device_id"], device.id, snapshot(device))
     except PassportError as err:
         connection.send_error(msg["id"], str(err.args[0]), str(err.args[0]))
+        return
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/visibility",
+        vol.Exclusive("device_id", "target"): str,
+        vol.Exclusive("domain", "target"): str,
+        vol.Required("mode"): vol.In(["show", "hide", "auto"]),
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_visibility(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Show or hide a device, or every device of an integration (auto = built-in rules)."""
+    if (data := _runtime(connection, msg, hass)) is None:
+        return
+    if "device_id" in msg:
+        data.store.set_visibility("devices", msg["device_id"], msg["mode"])
+    elif "domain" in msg:
+        data.store.set_visibility("domains", msg["domain"], msg["mode"])
+    else:
+        connection.send_error(msg["id"], "invalid_choice", "device_id or domain required")
         return
     connection.send_result(msg["id"])

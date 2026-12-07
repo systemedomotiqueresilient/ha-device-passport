@@ -12,6 +12,10 @@ Ideas validated or under study (see the project card in the agents' Evernote not
 - Invoices in the media browser (media source); end of warranty as a calendar.
 - Neutral available per wall box, with a warning for a wish that needs a neutral.
 
+## Filters
+- Same physical device seen by several integrations (Synology DSM + backup location, ZBT-2 radio + hardware, Shelly native + MQTT): suggest grouping them under one passport.
+- Built-in lists enriched from user feedback.
+
 ## Later
 - Reconfiguration flow for the folder, with optional move of the files.
 - Entities (invoices to classify, warranties ending soon).
