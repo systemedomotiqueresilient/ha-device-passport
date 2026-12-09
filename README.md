@@ -27,7 +27,16 @@ devices as needed.
 
 ## Installation
 
-### HACS (custom repository, until the listing in the default catalog)
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-device-passport&category=integration)
+
+### Marketplace (Home Assistant 2026.11 and newer)
+
+1. *Settings → Marketplace*, search for **Device Passport**. Until it is listed in the default catalog: *Add from link* (top right) → `https://github.com/systemedomotiqueresilient/ha-device-passport` → *Add*.
+2. *Install*, choose the version, *Install*.
+3. The integration page opens: add **Device Passport** (otherwise *Settings → Devices & services → Add integration*).
+
+### HACS (Home Assistant 2026.3 to 2026.10)
 
 1. HACS → ⋮ → *Custom repositories* → `https://github.com/systemedomotiqueresilient/ha-device-passport`, category *Integration*.
 2. Install **Device Passport**, then restart Home Assistant (*Settings → System → Restart*).
@@ -36,6 +45,7 @@ devices as needed.
 ### Manual
 
 Copy `custom_components/device_passport` into your `config/custom_components/` folder, restart, then add the integration.
+<!-- ha-marketplace:exclude-end -->
 
 Requires Home Assistant **2026.3** or newer.
 
@@ -75,7 +85,7 @@ Open **Device Passport** in the sidebar.
 
 ## Removal
 
-*Settings → Devices & services → Device Passport → ⋮ → Delete*, then remove it in HACS.
+*Settings → Devices & services → Device Passport → ⋮ → Delete*. With the Marketplace, *Delete and uninstall* does both in one step; with HACS, remove it in HACS afterwards.
 Your passports (`.storage/device_passport.data`) and invoice files are **kept**: adding the integration again finds them back. Delete them by hand if you want them gone.
 
 ## Privacy
@@ -109,9 +119,11 @@ d'appareils que nécessaire.
 
 ### Installation
 
-1. HACS → ⋮ → *Dépôts personnalisés* → `https://github.com/systemedomotiqueresilient/ha-device-passport`, catégorie *Intégration*.
-2. Installez **Device Passport**, puis redémarrez Home Assistant (*Paramètres → Système → Redémarrer*).
-3. *Paramètres → Appareils et services → Ajouter une intégration → Device Passport*.
+<!-- ha-marketplace:exclude-start -->
+**Marketplace (Home Assistant 2026.11 et plus)** : *Paramètres → Marketplace*, rechercher **Device Passport**. Tant qu'elle n'est pas au catalogue : *Ajouter grâce à un lien* (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-device-passport` → *Ajouter*, puis *Installer*. La page d'ajout de l'intégration s'ouvre ensuite.
+
+**HACS (Home Assistant 2026.3 à 2026.10)** : HACS → ⋮ → *Dépôts personnalisés* → `https://github.com/systemedomotiqueresilient/ha-device-passport`, catégorie *Intégration* ; installer **Device Passport**, redémarrer (*Paramètres → Système → Redémarrer*), puis *Paramètres → Appareils et services → Ajouter une intégration → Device Passport*.
+<!-- ha-marketplace:exclude-end -->
 
 Home Assistant **2026.3** ou plus récent.
 
