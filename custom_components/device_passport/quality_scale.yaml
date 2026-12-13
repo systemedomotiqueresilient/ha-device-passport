@@ -1,45 +1,49 @@
-# Integration Quality Scale, used as an internal standard (silver aimed).
+# Integration Quality Scale, SDR standard (silver aimed). Generated from ha-sdr template.
+
 rules:
-  # Bronze
   action-setup:
     status: exempt
-    comment: No service action in 0.1.0.
+    comment: No service action is registered.
   appropriate-polling: done
   brands: done
   common-modules: done
-  config-flow-test-coverage: done
   config-flow: done
+  config-flow-test-coverage: done
   dependency-transparency: done
   docs-actions:
     status: exempt
-    comment: No service action.
+    comment: No service action is registered.
+  docs-conditions:
+    status: exempt
+    comment: Device Passport provides no conditions.
   docs-high-level-description: done
   docs-installation-instructions: done
   docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: Device Passport provides no triggers.
   entity-event-setup:
     status: exempt
-    comment: No entity in 0.1.0.
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
   entity-unique-id:
     status: exempt
-    comment: No entity in 0.1.0.
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
   has-entity-name:
     status: exempt
-    comment: No entity in 0.1.0.
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
   runtime-data: done
   test-before-configure: done
   test-before-setup: done
   unique-config-entry: done
-
-  # Silver
   action-exceptions:
     status: exempt
-    comment: No service action.
+    comment: No service action is registered.
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done
   entity-unavailable:
     status: exempt
-    comment: No entity in 0.1.0.
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
   integration-owner: done
   log-when-unavailable: done
   parallel-updates:
@@ -47,13 +51,51 @@ rules:
     comment: No entity platform.
   reauthentication-flow:
     status: exempt
-    comment: No authentication.
+    comment: No authentication, everything is local.
   test-coverage: done
-
-  # Gold (partial)
+  devices:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
   diagnostics: done
+  discovery:
+    status: exempt
+    comment: Nothing to discover, the integration reads Home Assistant's own device registry.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover.
+  docs-data-update: todo
+  docs-examples: todo
+  docs-known-limitations: todo
+  docs-supported-devices:
+    status: exempt
+    comment: "Works with every device known to Home Assistant; no device-specific support."
+  docs-supported-functions: todo
+  docs-troubleshooting: todo
+  docs-use-cases: todo
+  dynamic-devices:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
+  entity-category:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
+  entity-device-class:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
+  entity-disabled-by-default:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
+  entity-translations:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
   exception-translations: done
+  icon-translations:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
+  reconfiguration-flow: todo
   repair-issues: done
-  reconfiguration-flow:
-    status: todo
-    comment: The folder is changed through the options flow for now.
+  stale-devices:
+    status: exempt
+    comment: "Device Passport creates no entity in 0.1.0; it provides a panel, WebSocket commands and repairs."
+  async-dependency: done
+  inject-websession: done
+  strict-typing: todo

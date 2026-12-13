@@ -8,6 +8,7 @@
 - Frontend: plain web component in `frontend/`, no build. User text only through `textContent`; only http(s) links rendered.
 - Files: nothing is ever deleted. Duplicates → `inbox/_duplicates`, unsupported or set aside → `inbox/_rejected`.
 - Light data in `.storage/device_passport.data` (always in HA backups); files in the user's folder (default `/share/device_passport`).
+- Shared tools copied unchanged from ha-sdr (main 4facc19): tools/iqs_check.py 1.1.0 (SHA-256 checked by tests/test_quality_scale.py) and tools/check_manifest.py; quality_scale.yaml has the 54 core rules, silver passes; coverage fail_under 95.
 - Dev: `pip install -r requirements_test.txt pytest-cov && pytest --cov && ruff check .`
 - Publication rules (Evernote notes 00 and 04): README with Marketplace then HACS sections inside `ha-marketplace:exclude` markers; manifest `categories` = productivity_information.documents_photos (to validate by Mathieu); release tag = manifest version; never write user YAML (catalog refusal of Package Keeper, 2026-12-08); one catalog request at a time, order decided by Mathieu.
 - Mathieu's local clone: C:\Users\Mathieu\Documents\Gits\Device_Passport\ha-device-passport. His instance: ask for Entity Brief's integrations file (entity_brief_integrations.yaml).
