@@ -170,19 +170,28 @@ class InvoiceLibrary:
             target = unique_path(self.rejected_dir, f"{stamp}-{path.name}")
             shutil.move(str(path), str(target))
 
+    def _existing_file(self, relative: str) -> Path | None:
+        """Resolve a stored path; None if outside the base path or missing."""
+        path = (self.base / relative).resolve()
+        if not path.is_relative_to(self.base.resolve()) or not path.is_file():
+            return None
+        return path
+
     # Public API (event loop) --------------------------------------------
 
-    def file_path(self, sha: str) -> Path | None:
-        """Absolute path of an indexed invoice, only if inside the base path."""
+    async def async_file_path(self, sha: str) -> Path | None:
+        """Absolute path of an indexed invoice that exists inside the base path.
+
+        The record is read on the event loop; the path checks (resolve, is_file)
+        touch the disk, which can be a slow network mount, so they run in the
+        executor.
+        """
         if not SHA_RE.match(sha):
             return None
         record = self.store.invoices.get(sha)
         if record is None:
             return None
-        path = (self.base / record["path"]).resolve()
-        if not path.is_relative_to(self.base.resolve()):
-            return None
-        return path
+        return await self.hass.async_add_executor_job(self._existing_file, record["path"])
 
     async def async_scan(self) -> ScanReport:
         """Scan the inbox; take only files that are stable since the last scan."""

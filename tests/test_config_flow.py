@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 
+from custom_components.device_passport.config_flow import async_default_storage_path
 from custom_components.device_passport.const import (
     CONF_SCAN_INTERVAL,
     CONF_SIZE_WARNING,
     CONF_STORAGE_PATH,
+    DEFAULT_SHARE_PATH,
     DOMAIN,
 )
 
@@ -69,3 +72,11 @@ async def test_options_flow(hass, loaded_entry, tmp_path: Path) -> None:
     await hass.async_block_till_done()
     assert loaded_entry.options[CONF_SCAN_INTERVAL] == 10
     assert (new_path / "inbox").is_dir()
+
+
+async def test_default_folder(hass) -> None:
+    """/share/device_passport when /share exists, else a folder in the config dir."""
+    with patch("custom_components.device_passport.config_flow.os.path.isdir", return_value=True):
+        assert await async_default_storage_path(hass) == DEFAULT_SHARE_PATH
+    with patch("custom_components.device_passport.config_flow.os.path.isdir", return_value=False):
+        assert await async_default_storage_path(hass) == hass.config.path("device_passport_files")

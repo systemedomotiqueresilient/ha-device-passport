@@ -7,7 +7,7 @@ devices as needed.
 
 [Français plus bas](#français)
 
-> Version 0.1.0. A project of [SDR – Système Domotique Résilient](https://systemedomotiqueresilient.substack.com): local-first, no cloud, no third-party service.
+> Version 0.1.1. A project of [SDR – Système Domotique Résilient](https://systemedomotiqueresilient.substack.com): local-first, no cloud, no third-party service.
 
 ## Features
 
