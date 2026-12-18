@@ -32,9 +32,12 @@ from .const import (
 )
 
 
-def default_storage_path(hass: HomeAssistant) -> str:
-    """/share/device_passport when /share exists (HAOS, Supervised)."""
-    if os.path.isdir("/share"):
+async def async_default_storage_path(hass: HomeAssistant) -> str:
+    """/share/device_passport when /share exists (HAOS, Supervised).
+
+    The check touches the disk, so it runs in the executor.
+    """
+    if await hass.async_add_executor_job(os.path.isdir, "/share"):
         return DEFAULT_SHARE_PATH
     return hass.config.path("device_passport_files")
 
@@ -111,7 +114,7 @@ class DevicePassportConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=PANEL_TITLE, data={}, options=options)
             errors[CONF_STORAGE_PATH] = error
         defaults = user_input or {
-            CONF_STORAGE_PATH: default_storage_path(self.hass),
+            CONF_STORAGE_PATH: await async_default_storage_path(self.hass),
             CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL,
             CONF_SIZE_WARNING: DEFAULT_SIZE_WARNING,
         }

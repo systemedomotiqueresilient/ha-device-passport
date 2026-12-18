@@ -103,8 +103,8 @@ class InvoiceView(HomeAssistantView):
         data = get_runtime(hass)
         if data is None:
             return self.json_message("Not loaded", HTTPStatus.SERVICE_UNAVAILABLE)
-        path = data.library.file_path(sha)
-        if path is None or not await hass.async_add_executor_job(path.is_file):
+        path = await data.library.async_file_path(sha)
+        if path is None:
             return self.json_message("Not found", HTTPStatus.NOT_FOUND)
         record = data.store.invoices[sha]
         filename = quote(safe_name(record["filename"]))

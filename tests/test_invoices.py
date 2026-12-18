@@ -44,7 +44,7 @@ async def test_scan_waits_for_a_stable_file(hass, tmp_path: Path) -> None:
     assert record["path"].startswith("invoices/")
     assert (tmp_path / record["path"]).is_file()
     assert not (library.inbox / "facture.pdf").exists()
-    assert library.file_path(sha) == (tmp_path / record["path"]).resolve()
+    assert await library.async_file_path(sha) == (tmp_path / record["path"]).resolve()
 
 
 async def test_duplicates_and_rejected(hass, tmp_path: Path) -> None:
@@ -83,7 +83,9 @@ async def test_large_flag_and_discard(hass, tmp_path: Path) -> None:
 async def test_file_path_refuses_bad_input(hass, tmp_path: Path) -> None:
     """Only indexed invoices inside the base path are served."""
     library = await _library(hass, tmp_path)
-    assert library.file_path("not-a-sha") is None
-    assert library.file_path("a" * 64) is None
+    assert await library.async_file_path("not-a-sha") is None
+    assert await library.async_file_path("a" * 64) is None
     library.store.invoices["b" * 64] = {"path": "../../outside.pdf"}
-    assert library.file_path("b" * 64) is None
+    assert await library.async_file_path("b" * 64) is None
+    library.store.invoices["c" * 64] = {"path": "invoices/2026/missing.pdf"}
+    assert await library.async_file_path("c" * 64) is None
