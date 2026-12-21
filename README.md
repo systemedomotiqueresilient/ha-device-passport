@@ -92,6 +92,10 @@ Your passports (`.storage/device_passport.data`) and invoice files are **kept**:
 
 No internet access, no account, no telemetry. Diagnostics contain counts only (no shop, price, link or file name).
 
+## Contributing
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ---
 
 ## Français
@@ -134,6 +138,10 @@ Les fiches (légères) sont toujours dans la sauvegarde de Home Assistant. Les f
 ### Suppression
 
 Les fiches et les fichiers sont **conservés** à la suppression de l'intégration : la réinstaller les retrouve.
+
+### Contribuer
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
