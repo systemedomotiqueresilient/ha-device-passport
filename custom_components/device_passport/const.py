@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "device_passport"
-VERSION: Final = "0.1.1"
+VERSION: Final = "0.2.0"
 
 # Options
 CONF_STORAGE_PATH: Final = "storage_path"
@@ -72,5 +72,28 @@ COMMUNICATION_VALUES: Final = (
     "proprietary_rf",
     "other",
 )
+
+PRODUCT_TYPES: Final = (
+    "",
+    "bridge",
+    "bulb",
+    "plug",
+    "switch",
+    "button",
+    "shutter",
+    "sensor",
+    "heating",
+    "camera",
+    "media",
+    "network",
+    "power",
+    "other",
+)
+
+# Passports of hardware Home Assistant does not know (keys of the store)
+MANUAL_PREFIX: Final = "manual_"
+
+# Pause between the two readings of a manual scan (seconds)
+SCAN_RECHECK_SECONDS: Final = 2.0
 
 DATA_GLOBAL: Final = f"{DOMAIN}_global"

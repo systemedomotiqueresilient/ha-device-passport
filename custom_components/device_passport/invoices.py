@@ -29,6 +29,7 @@ from .const import (
     DIR_INBOX,
     DIR_INVOICES,
     DIR_REJECTED,
+    SCAN_RECHECK_SECONDS,
 )
 from .store import PassportStore
 
@@ -113,6 +114,8 @@ class InvoiceLibrary:
         self._pending: dict[str, tuple[int, float]] = {}
         self._lock = asyncio.Lock()
         self.last_report: ScanReport | None = None
+        # Time of the next automatic scan (ISO, UTC), set by the setup
+        self.next_scan_at: str | None = None
 
     # Disk helpers (run in the executor) ----------------------------------
 
@@ -209,6 +212,23 @@ class InvoiceLibrary:
             report.waiting = waiting
             self.last_report = report
             return report
+
+    async def async_scan_now(self, pause: float = SCAN_RECHECK_SECONDS) -> ScanReport:
+        """Scan asked by the user: read the inbox twice, a few seconds apart.
+
+        Files that did not change between the two readings are complete and taken
+        at once; the others wait for the next automatic scan.
+        """
+        first = await self.async_scan()
+        if not first.waiting:
+            return first
+        await asyncio.sleep(pause)
+        second = await self.async_scan()
+        second.imported = first.imported + second.imported
+        second.duplicates = first.duplicates + second.duplicates
+        second.rejected = first.rejected + second.rejected
+        self.last_report = second
+        return second
 
     async def async_ingest_now(self, names: list[str]) -> ScanReport:
         """Take files at once (complete uploads)."""

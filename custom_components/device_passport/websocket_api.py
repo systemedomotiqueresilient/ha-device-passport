@@ -11,7 +11,7 @@ import voluptuous as vol
 from .const import DOMAIN, VERSION
 from .devices import get_device, list_devices, snapshot
 from .runtime import DevicePassportData, get_runtime, update_classify_issue
-from .store import PassportError
+from .store import PassportError, is_manual
 
 SHA = vol.All(str, vol.Match(r"^[0-9a-f]{64}$"))
 
@@ -29,6 +29,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_discard,
         ws_reattach,
         ws_visibility,
+        ws_manual_create,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -67,14 +68,16 @@ def _payload(hass: HomeAssistant, data: DevicePassportData) -> dict[str, Any]:
         "version": VERSION,
         "devices": devices,
         "passports": data.store.passports,
-        "orphans": [device_id for device_id in data.store.passports if device_id not in known],
+        "orphans": data.store.orphans(known),
         "invoices": invoices,
         "unclassified": data.store.unclassified(),
         "visibility": data.store.visibility,
         "settings": {
             "storage_path": str(library.base),
             "inbox": str(library.inbox),
+            "currency": hass.config.currency,
         },
+        "next_scan_at": library.next_scan_at,
         "last_report": library.last_report.as_dict() if library.last_report else None,
     }
 
@@ -99,12 +102,18 @@ def ws_data(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 @websocket_api.require_admin
 @callback
 def ws_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Create or update a passport."""
+    """Create or update a passport (Home Assistant device or manual passport)."""
     if (data := _runtime(connection, msg, hass)) is None:
         return
-    if (device := _device_or_error(hass, connection, msg, msg["device_id"])) is None:
-        return
     try:
+        if is_manual(msg["device_id"]):
+            if not _parent_ok(hass, connection, msg, msg["passport"]):
+                return
+            passport = data.store.save_manual(msg["device_id"], msg["passport"])
+            connection.send_result(msg["id"], passport)
+            return
+        if (device := _device_or_error(hass, connection, msg, msg["device_id"])) is None:
+            return
         passport = data.store.save_passport(device.id, msg["passport"], snapshot(device))
     except PassportError as err:
         connection.send_error(msg["id"], str(err.args[0]), str(err.args[0]))
@@ -136,13 +145,16 @@ def ws_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 @websocket_api.require_admin
 @callback
 def ws_link(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Link an invoice to a device. One file, as many devices as needed."""
+    """Link an invoice to a device or a manual passport. One file, as many as needed."""
     if (data := _runtime(connection, msg, hass)) is None:
         return
-    if (device := _device_or_error(hass, connection, msg, msg["device_id"])) is None:
-        return
+    target, device_snapshot = msg["device_id"], None
+    if not is_manual(target):
+        if (device := _device_or_error(hass, connection, msg, target)) is None:
+            return
+        device_snapshot = snapshot(device)
     try:
-        data.store.link_invoice(device.id, msg["sha256"], snapshot(device))
+        data.store.link_invoice(target, msg["sha256"], device_snapshot)
     except PassportError as err:
         connection.send_error(msg["id"], str(err.args[0]), str(err.args[0]))
         return
@@ -172,10 +184,10 @@ def ws_unlink(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_scan(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Scan the inbox now. A file still being copied waits for the next scan."""
+    """Scan the inbox now: complete files are taken at once, files still being copied wait."""
     if (data := _runtime(connection, msg, hass)) is None:
         return
-    report = await data.library.async_scan()
+    report = await data.library.async_scan_now()
     update_classify_issue(hass, data)
     connection.send_result(msg["id"], report.as_dict())
 
@@ -242,3 +254,36 @@ def ws_visibility(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         connection.send_error(msg["id"], "invalid_choice", "device_id or domain required")
         return
     connection.send_result(msg["id"])
+
+
+def _parent_ok(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    fields: dict[str, Any],
+) -> bool:
+    """A manual passport may be attached to a Home Assistant device, one level only."""
+    parent = fields.get("parent") or ""
+    if parent and get_device(hass, parent) is None:
+        connection.send_error(msg["id"], "parent_not_found", "parent_not_found")
+        return False
+    return True
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/manual_create", vol.Required("passport"): dict}
+)
+@websocket_api.require_admin
+@callback
+def ws_manual_create(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Create a passport for hardware Home Assistant does not know (PoE injector…)."""
+    if (data := _runtime(connection, msg, hass)) is None:
+        return
+    if not _parent_ok(hass, connection, msg, msg["passport"]):
+        return
+    try:
+        passport_id = data.store.create_manual(msg["passport"])
+    except PassportError as err:
+        connection.send_error(msg["id"], str(err.args[0]), str(err.args[0]))
+        return
+    connection.send_result(msg["id"], {"id": passport_id})

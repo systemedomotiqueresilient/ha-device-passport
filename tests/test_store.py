@@ -51,7 +51,7 @@ def test_clean_passport() -> None:
     )
     assert cleaned["shop"] == "Domadoo"
     assert cleaned["merchant_links"] == [
-        {"label": "A", "url": "https://shop.example/a", "price": 29.9, "date": ""}
+        {"variant": "", "label": "A", "url": "https://shop.example/a", "price": 29.9, "date": ""}
     ]
     assert cleaned["communication"] == ["zigbee", "wifi"]
     assert cleaned["bypass_required"] is True

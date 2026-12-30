@@ -8,8 +8,10 @@ path chosen by the user (by default /share/device_passport).
 from __future__ import annotations
 
 from datetime import date
+import re
 from typing import Any
 from urllib.parse import urlparse
+import uuid
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
@@ -18,6 +20,8 @@ from homeassistant.util import dt as dt_util
 from .const import (
     COMMUNICATION_VALUES,
     LOCAL_CONTROL_VALUES,
+    MANUAL_PREFIX,
+    PRODUCT_TYPES,
     STORAGE_KEY,
     STORAGE_VERSION,
     WIRING_VALUES,
@@ -26,6 +30,7 @@ from .const import (
 MAX_TEXT = 200
 MAX_NOTES = 5000
 MAX_LINKS = 20
+CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
 
 
 class PassportError(ValueError):
@@ -82,34 +87,71 @@ def clean_choice(value: Any, allowed: tuple[str, ...]) -> str:
     return text
 
 
-def clean_passport(fields: dict[str, Any]) -> dict[str, Any]:
-    """Validate and normalise the editable fields of a passport."""
+def clean_currency(value: Any) -> str:
+    """Return an ISO 4217 code (EUR, USD…) or an empty string (= Home Assistant's)."""
+    text = clean_text(value, 10).upper()
+    if text and not CURRENCY_RE.match(text):
+        raise PassportError("invalid_currency")
+    return text
+
+
+def is_manual(passport_id: str) -> bool:
+    """True for a passport of hardware Home Assistant does not know."""
+    return passport_id.startswith(MANUAL_PREFIX)
+
+
+def _clean_merchant_links(raw: Any) -> list[dict[str, Any]]:
     links = []
-    for link in (fields.get("merchant_links") or [])[:MAX_LINKS]:
+    for link in (raw or [])[:MAX_LINKS]:
         url = clean_url(link.get("url"))
         if not url:
             continue
         links.append(
             {
+                "variant": clean_text(link.get("variant")),
                 "label": clean_text(link.get("label")),
                 "url": url,
                 "price": clean_number(link.get("price")),
                 "date": clean_date(link.get("date")),
             }
         )
+    return links
+
+
+def _clean_manufacturer_links(fields: dict[str, Any]) -> list[dict[str, str]]:
+    raw = list(fields.get("manufacturer_links") or [])
+    # 0.1.x sent a single manufacturer_url
+    if fields.get("manufacturer_url"):
+        raw.insert(0, {"variant": "", "url": fields["manufacturer_url"]})
+    links: list[dict[str, str]] = []
+    for link in raw[:MAX_LINKS]:
+        url = clean_url(link.get("url"))
+        if url and all(existing["url"] != url for existing in links):
+            links.append({"variant": clean_text(link.get("variant")), "url": url})
+    return links
+
+
+def clean_passport(fields: dict[str, Any], manual: bool = False) -> dict[str, Any]:
+    """Validate and normalise the editable fields of a passport."""
     communication = []
     for item in fields.get("communication") or []:
         value = clean_choice(item, COMMUNICATION_VALUES)
         if value not in communication:
             communication.append(value)
-    return {
+    product_type = clean_choice(fields.get("product_type") or "", PRODUCT_TYPES)
+    cleaned: dict[str, Any] = {
+        "product_type": product_type,
+        "product_type_text": clean_text(fields.get("product_type_text"))
+        if product_type == "other"
+        else "",
         "purchase_date": clean_date(fields.get("purchase_date")),
         "shop": clean_text(fields.get("shop")),
         "price": clean_number(fields.get("price")),
+        "currency": clean_currency(fields.get("currency")),
         "warranty_end": clean_date(fields.get("warranty_end")),
         "serial": clean_text(fields.get("serial")),
-        "manufacturer_url": clean_url(fields.get("manufacturer_url")),
-        "merchant_links": links,
+        "manufacturer_links": _clean_manufacturer_links(fields),
+        "merchant_links": _clean_merchant_links(fields.get("merchant_links")),
         "wiring": clean_choice(fields.get("wiring") or "", WIRING_VALUES),
         "min_load_w": clean_number(fields.get("min_load_w")),
         "bypass_required": bool(fields.get("bypass_required")),
@@ -117,6 +159,40 @@ def clean_passport(fields: dict[str, Any]) -> dict[str, Any]:
         "local_control": clean_choice(fields.get("local_control") or "", LOCAL_CONTROL_VALUES),
         "notes": clean_text(fields.get("notes"), MAX_NOTES),
     }
+    if manual:
+        name = clean_text(fields.get("name"))
+        if not name:
+            raise PassportError("name_required")
+        cleaned.update(
+            {
+                "manual": True,
+                "name": name,
+                "manufacturer": clean_text(fields.get("manufacturer")),
+                "model": clean_text(fields.get("model")),
+                "parent": clean_text(fields.get("parent"), 64),
+            }
+        )
+    return cleaned
+
+
+def normalize_passport(passport: dict[str, Any]) -> dict[str, Any]:
+    """Bring a stored passport (0.1.x or later) to the current shape. Idempotent."""
+    defaults = {**clean_passport({}), "invoices": [], "snapshot": {}}
+    result = {**defaults, **passport}
+    if passport.get("manufacturer_url"):
+        result["manufacturer_links"] = [
+            {"variant": "", "url": passport["manufacturer_url"]},
+            *[
+                link
+                for link in passport.get("manufacturer_links", [])
+                if link.get("url") != passport["manufacturer_url"]
+            ],
+        ]
+    result.pop("manufacturer_url", None)
+    result["merchant_links"] = [
+        {"variant": "", **link} for link in result.get("merchant_links") or []
+    ]
+    return result
 
 
 class PassportStore:
@@ -132,7 +208,9 @@ class PassportStore:
     async def async_load(self) -> None:
         """Load data from disk."""
         data = await self._store.async_load() or {}
-        self.passports = data.get("passports", {})
+        self.passports = {
+            key: normalize_passport(value) for key, value in data.get("passports", {}).items()
+        }
         self.invoices = data.get("invoices", {})
         visibility = data.get("visibility", {})
         self.visibility = {
@@ -175,12 +253,46 @@ class PassportStore:
     def save_passport(
         self, device_id: str, fields: dict[str, Any], snapshot: dict[str, Any]
     ) -> dict[str, Any]:
-        """Create or update a passport. Raises PassportError on bad data."""
+        """Create or update a passport of a Home Assistant device. Raises PassportError."""
         cleaned = clean_passport(fields)
         passport = self._ensure_passport(device_id, snapshot)
         passport.update(cleaned)
         self.schedule_save()
         return passport
+
+    def create_manual(self, fields: dict[str, Any]) -> str:
+        """Create a passport for hardware Home Assistant does not know. Returns its id."""
+        cleaned = clean_passport(fields, manual=True)
+        passport_id = f"{MANUAL_PREFIX}{uuid.uuid4().hex[:12]}"
+        passport = self._ensure_passport(passport_id, None)
+        passport.update(cleaned)
+        passport["snapshot"] = _manual_snapshot(cleaned)
+        self.schedule_save()
+        return passport_id
+
+    def save_manual(self, passport_id: str, fields: dict[str, Any]) -> dict[str, Any]:
+        """Update a manual passport. Raises PassportError."""
+        passport = self.passports.get(passport_id)
+        if passport is None or not is_manual(passport_id):
+            raise PassportError("passport_not_found")
+        cleaned = clean_passport(fields, manual=True)
+        passport.update(cleaned)
+        passport["snapshot"] = _manual_snapshot(cleaned)
+        passport["updated_at"] = dt_util.utcnow().isoformat()
+        self.schedule_save()
+        return passport
+
+    def accessories(self, device_id: str) -> list[str]:
+        """Manual passports attached to a device."""
+        return [
+            key
+            for key, passport in self.passports.items()
+            if is_manual(key) and passport.get("parent") == device_id
+        ]
+
+    def orphans(self, known_device_ids: set[str]) -> list[str]:
+        """Passports of Home Assistant devices that no longer exist."""
+        return [key for key in self.passports if not is_manual(key) and key not in known_device_ids]
 
     def delete_passport(self, device_id: str) -> None:
         """Delete a passport. Linked invoices stay in the index (unclassified)."""
@@ -188,8 +300,8 @@ class PassportStore:
             self.schedule_save()
 
     def reattach(self, old_device_id: str, new_device_id: str, snapshot: dict) -> None:
-        """Move a passport to another device (re-paired module)."""
-        if old_device_id not in self.passports:
+        """Move a passport to another device (re-paired module), with its accessories."""
+        if old_device_id not in self.passports or is_manual(old_device_id):
             raise PassportError("passport_not_found")
         if new_device_id in self.passports:
             raise PassportError("target_has_passport")
@@ -197,6 +309,8 @@ class PassportStore:
         passport["snapshot"] = snapshot
         passport["updated_at"] = dt_util.utcnow().isoformat()
         self.passports[new_device_id] = passport
+        for key in self.accessories(old_device_id):
+            self.passports[key]["parent"] = new_device_id
         self.schedule_save()
 
     def set_visibility(self, kind: str, key: str, mode: str) -> None:
@@ -225,10 +339,12 @@ class PassportStore:
         self.schedule_save()
         return record
 
-    def link_invoice(self, device_id: str, sha: str, snapshot: dict) -> None:
-        """Link an invoice to a device (creates the passport if needed)."""
+    def link_invoice(self, device_id: str, sha: str, snapshot: dict | None) -> None:
+        """Link an invoice to a device (creates the passport if needed) or a manual passport."""
         if sha not in self.invoices:
             raise PassportError("invoice_not_found")
+        if is_manual(device_id) and device_id not in self.passports:
+            raise PassportError("passport_not_found")
         passport = self._ensure_passport(device_id, snapshot)
         if sha not in passport["invoices"]:
             passport["invoices"].append(sha)
@@ -253,3 +369,12 @@ class PassportStore:
         """Invoices linked to no device."""
         linked = {sha for passport in self.passports.values() for sha in passport["invoices"]}
         return [sha for sha in self.invoices if sha not in linked]
+
+
+def _manual_snapshot(cleaned: dict[str, Any]) -> dict[str, str]:
+    return {
+        "name": cleaned["name"],
+        "manufacturer": cleaned["manufacturer"],
+        "model": cleaned["model"],
+        "model_id": "",
+    }

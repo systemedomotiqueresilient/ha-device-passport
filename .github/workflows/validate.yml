@@ -1,25 +1,91 @@
+# Modèle SDR (templates 1.0.0), domaine device_passport.
 name: Validate
 
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
-    - cron: "0 4 * * 1"
+    - cron: "17 4 * * 1"
   workflow_dispatch:
 
-jobs:
-  hacs:
-    name: HACS
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hacs/action@main
-        with:
-          category: integration
+permissions:
+  contents: read
 
+jobs:
   hassfest:
     name: Hassfest
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS / Marketplace
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q --cov --cov-report=term
+      - name: Barème de qualité (norme SDR)
+        run: python tools/iqs_check.py custom_components/device_passport
+
+  build-zip:
+    name: Build zip
+    # Règle SDR du 2026-12-14 : un zip à chaque push sur main, pour tester sans release.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build device_passport.zip (integration files at the zip root)
+        run: |
+          cd custom_components/device_passport
+          zip -r "$GITHUB_WORKSPACE/device_passport.zip" . -x '*__pycache__*'
+          unzip -l "$GITHUB_WORKSPACE/device_passport.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "device_passport"
+          path: "device_passport.zip"
+
+  repository:
+    name: Description et topics du dépôt
+    # Lecture seule : un workflow ne peut pas modifier les topics (règle SDR du 2026-12-14).
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check description and topics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh api "repos/$GITHUB_REPOSITORY")
+          description=$(jq -r '.description // ""' <<<"$info")
+          topics=$(jq -r '.topics | join(" ")' <<<"$info")
+          echo "Description : $description"
+          echo "Topics : $topics"
+          status=0
+          if [ -z "$description" ]; then
+            echo "::error::Le dépôt n'a pas de description (Settings → About)."
+            status=1
+          fi
+          for topic in home-assistant hacs; do
+            if ! grep -qw -- "$topic" <<<"$topics"; then
+              echo "::error::Topic manquant : $topic"
+              status=1
+            fi
+          done
+          exit $status

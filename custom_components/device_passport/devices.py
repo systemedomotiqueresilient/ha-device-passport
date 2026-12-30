@@ -5,7 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import area_registry as ar, device_registry as dr
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+)
 from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN
@@ -65,13 +69,44 @@ def device_domains(hass: HomeAssistant, device: dr.DeviceEntry) -> list[str]:
 
 def integration_types(hass: HomeAssistant, domains: list[str]) -> dict[str, str | None]:
     """integration_type of each domain from its manifest (None if unknown)."""
-    types: dict[str, str | None] = {}
+    return {domain: info[1] for domain, info in _manifests(hass, domains).items()}
+
+
+def integration_names(hass: HomeAssistant, domains: list[str]) -> dict[str, str]:
+    """Display name of each domain from its manifest ("Shelly" for shelly)."""
+    return {domain: info[0] for domain, info in _manifests(hass, domains).items()}
+
+
+def _manifests(hass: HomeAssistant, domains: list[str]) -> dict[str, tuple[str, str | None]]:
+    result: dict[str, tuple[str, str | None]] = {}
     for domain in domains:
         try:
-            types[domain] = async_get_loaded_integration(hass, domain).integration_type
+            integration = async_get_loaded_integration(hass, domain)
+            result[domain] = (integration.name or domain, integration.integration_type)
         except Exception:
-            types[domain] = None
-    return types
+            # An unknown domain must not break the list.
+            result[domain] = (domain, None)
+    return result
+
+
+def suggest_product_type(entity_domains: set[str], is_hub: bool) -> str:
+    """Guess the product type from the entities of a device (a suggestion only)."""
+    if is_hub:
+        return "bridge"
+    for domains, product_type in (
+        ({"climate", "water_heater"}, "heating"),
+        ({"cover"}, "shutter"),
+        ({"camera"}, "camera"),
+        ({"media_player"}, "media"),
+        ({"light"}, "bulb"),
+        ({"switch"}, "plug"),
+        ({"event"}, "button"),
+    ):
+        if entity_domains & domains:
+            return product_type
+    if entity_domains and entity_domains <= {"sensor", "binary_sensor"}:
+        return "sensor"
+    return ""
 
 
 def snapshot(device: dr.DeviceEntry) -> dict[str, Any]:
@@ -94,6 +129,11 @@ def list_devices(
     settings = settings or {}
     dev_reg = dr.async_get(hass)
     area_reg = ar.async_get(hass)
+    entity_domains: dict[str, set[str]] = {}
+    for entity in er.async_get(hass).entities.values():
+        if entity.device_id:
+            entity_domains.setdefault(entity.device_id, set()).add(entity.domain)
+    hubs = {device.via_device_id for device in dev_reg.devices.values() if device.via_device_id}
     devices = []
     for device in dev_reg.devices.values():
         if device.entry_type is dr.DeviceEntryType.SERVICE:
@@ -111,6 +151,10 @@ def list_devices(
             "hw_version": device.hw_version or "",
             "integrations": domains,
             "integration_types": integration_types(hass, domains),
+            "integration_names": integration_names(hass, domains),
+            "suggested_product_type": suggest_product_type(
+                entity_domains.get(device.id, set()), device.id in hubs
+            ),
             "suggested_communication": suggest_communication(device, domains),
             "disabled": device.disabled_by is not None,
         }

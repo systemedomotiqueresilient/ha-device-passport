@@ -1,22 +1,34 @@
-# Roadmap
+# Feuille de route
 
-Ideas validated or under study (see the project card in the agents' Evernote notebook, note 22).
+Historique des versions : [CHANGELOG.md](CHANGELOG.md).
 
-## Next
-- Hub SDR brick (shared `hub_sdr` core), "Complements" and "About" pages.
-- Admin phone convention (`admin_phone.py`) for notifications.
-- Wishes / future purchases / thoughts: lifecycle Wish → Owned, not yet in HA → Owned and linked; "Abandoned" status; automatic linking proposal when a matching device appears.
-- Search page with combinable filters (e.g. "cloud only"), bulk action "Mark as to replace" (optional reason); a wish can declare which device(s) it replaces; once the wish is owned and linked, the old device can be marked "Retired" (passport and invoices kept as history).
-- Alert "receiver missing" on wishes (no Zigbee coordinator, no Thread border router, no Matter server…).
-- Device photo: user photo, then Zigbee2MQTT custom icon, then zigbee2mqtt.io image (opt-in internet access, downloaded once, stored locally).
-- "Works with Home Assistant" mention: certified device / partner brand, from a referential shipped with the integration.
-- Invoices in the media browser (media source); end of warranty as a calendar.
-- Neutral available per wall box, with a warning for a wish that needs a neutral.
+## Prévu
 
-## Filters
-- Same physical device seen by several integrations (Synology DSM + backup location, ZBT-2 radio + hardware, Shelly native + MQTT): suggest grouping them under one passport.
-- Built-in lists enriched from user feedback.
+- **0.3.0** : écosystèmes et accès de secours, premier lot : marquage manuel de l'écosystème (HomeKit, Matter Apple ou Google…), héritage depuis un pont, champs « Sans Internet » (qui remplace « Contrôle local »), « Si Home Assistant tombe » et « Si le réseau local tombe », filtre « HA seul canal », action avec réponse pour les automatisations.
+- Envies et achats futurs : cycle Envie → Possédé, pas encore dans Home Assistant → Possédé et rattaché ; statut « Abandonné » ; proposition de rattachement quand un appareil correspondant apparaît.
+- Page de recherche à filtres combinables (par exemple « Cloud seulement »), bascule groupée vers une liste « À remplacer » ; une envie peut déclarer les appareils qu'elle remplace ; l'ancien appareil passe alors « Retiré » (fiche et factures gardées). À ce moment, retirer un appareil proposera aussi de retirer ses accessoires.
+- Brique du Hub SDR (socle commun `hub_sdr`), pages « Compléments » et « À propos ».
+- Factures complémentaires : distinguer sur une fiche la facture de l'appareil des achats liés sans fiche propre (câbles, petit matériel).
 
-## Later
-- Reconfiguration flow for the folder, with optional move of the files.
-- Entities (invoices to classify, warranties ending soon).
+## Idées
+
+- Détection des appareils HomeKit par leurs annonces sur le réseau local (mDNS), rapprochement confirmé par l'utilisateur ; fiches de concentrateur ; export lisible sans Home Assistant (page HTML) ; « alimenté par » pour le matériel PoE.
+- Alerte « récepteur manquant » sur les envies (pas de coordinateur Zigbee, pas de routeur de bordure Thread, pas de serveur Matter…).
+- Photo de l'appareil : photo de l'utilisateur, puis icône personnalisée de Zigbee2MQTT, puis image de zigbee2mqtt.io (accès à Internet sur option, téléchargée une fois, gardée localement).
+- Mention « Works with Home Assistant » d'après un référentiel livré avec l'intégration.
+- Factures dans le navigateur de médias ; fin de garantie dans un calendrier.
+- Neutre disponible par boîtier, avec avertissement pour une envie qui demande le neutre.
+- Même appareil physique vu par plusieurs intégrations (Synology DSM et emplacement de sauvegarde, Shelly natif et MQTT) : proposer de les regrouper sous une seule fiche.
+- Flux de reconfiguration du dossier, avec déplacement des fichiers sur option.
+- Entités (factures à classer, garanties qui se terminent).
+
+## Écarté
+
+- Accessoires d'accessoires : un seul niveau, un accessoire se rattache toujours à l'appareil principal (décision de Mathieu, 2026-12-27).
+- Fiches pour les consommables (câbles…) : leur facture va sur la fiche de l'appareil (décision de Mathieu, 2026-12-27).
+
+## Jalons
+
+- 2026-12-13 : version 0.1.0 et demande d'entrée au catalogue du Marketplace.
+- 2026-12-28 : entrée au catalogue du Marketplace, sur la version 0.1.1.
+- 2026-12-30 : historique Git réécrit, toutes les validations signées de l'identité SDR.

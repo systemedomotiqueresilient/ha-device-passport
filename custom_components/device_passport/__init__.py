@@ -17,6 +17,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from . import websocket_api
 from .const import (
@@ -80,11 +81,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: DevicePassportConfigEntr
     data = DevicePassportData(store=store, library=library)
     entry.runtime_data = data
 
+    interval = timedelta(minutes=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+
     async def _scan(_now=None) -> None:
+        library.next_scan_at = (dt_util.utcnow() + interval).isoformat()
         await library.async_scan()
         update_classify_issue(hass, data)
 
-    interval = timedelta(minutes=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
     entry.async_on_unload(async_track_time_interval(hass, _scan, interval))
     entry.async_create_background_task(hass, _scan(), f"{DOMAIN}_first_scan")
 
