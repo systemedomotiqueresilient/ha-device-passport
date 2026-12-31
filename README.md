@@ -72,7 +72,7 @@ Dates and times follow your Home Assistant profile (language, date format, time 
 
 ### Wishes
 
-The **Wishes** tab keeps the products you are thinking of buying: manufacturer and shop pages with their variants and prices, notes, and the devices the product would replace (the replaced device then shows "Planned replacement"). A wish is *Wish*, *Owned* or *Abandoned*:
+The **Wishes** tab keeps the products you are thinking of buying: manufacturer and shop pages with their variants and prices, notes, the compatibility announced by the product sheet (Apple Home, Google Home, Alexa, SmartThings: native, through Matter or through a bridge), and the devices the product would replace (the replaced device then shows "Planned replacement"). A wish is *Wish*, *Owned* or *Abandoned*:
 
 - *I bought it* turns the wish into owned hardware; when an invoice is linked to a wish, the passport offers to do it.
 - When the product appears in Home Assistant, its passport moves to the device (purchase, links, notes, invoices). A device with the same manufacturer and model is proposed automatically; any other device can be chosen.
@@ -85,7 +85,7 @@ For each device, the **Resilience** card records what still works when something
 - **Without Internet**: works, degraded, lost or unknown; suggested from the integration's `iot_class`, always editable. *Local control possible after reflashing* can be ticked.
 - **If Home Assistant is down** and **if the local network is down**: the ways that remain (Apple Home, Google Home, voice assistant, manufacturer app in local mode, physical control or Zigbee binding, remote paired to the same bridge…), or *nothing left*. Left empty, the device is counted as *to check*, never as a weak point.
 
-The filters *Home Assistant only (no other channel)* and *Resilience to check* list the weak points and what remains to be filled in. A wish that would have no other channel than Home Assistant shows a warning.
+The filters *Home Assistant only (no other channel)* and *Resilience to check* list the weak points and what remains to be filled in. The resilience card is for installed devices; a wish whose product sheet announces no compatible ecosystem shows a warning.
 
 #### Action `device_passport.get_resilience`
 

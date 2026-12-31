@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.2] - 2026-12-31
 
+### Added
+
+- "Announced compatibility" card on wishes: for Apple Home, Google Home, Alexa and SmartThings, what the product sheet announces (native, through Matter, through a bridge or hub, not compatible). Once the wish is owned, it stays on the passport as a reminder.
+
 ### Changed
+
+- Wishes no longer show the resilience card (outages, last checked, inheritance only make sense once the product is installed and tested); the warning "no other channel than Home Assistant" on a wish now comes from its announced compatibility.
 
 - Clearer ecosystem choices: "This device only" (was "direct") and "This device and those that go through it" (was "as a bridge"), with an explanation that a bridge's devices get its ecosystem without ticking it on each one.
 

@@ -112,3 +112,27 @@ async def test_wish_api(hass, loaded_entry, hass_ws_client) -> None:
     assert data["passports"][shelly.id]["invoices"] == [sha]
     assert data["passports"][shelly.id]["replaces"] == [heatzy.id]
     assert next(i for i in data["invoices"] if i["sha256"] == sha)["linked"] == [shelly.id]
+
+
+def test_announced_compatibility() -> None:
+    """A wish keeps what the product sheet announces, one way per ecosystem."""
+    cleaned = clean_passport(
+        {
+            "compatibility": [
+                {"id": "apple_home", "via": "matter"},
+                {"id": "apple_home", "via": "native"},
+                {"id": "alexa", "via": "none"},
+            ]
+        }
+    )
+    assert cleaned["compatibility"] == [
+        {"id": "apple_home", "via": "matter"},
+        {"id": "alexa", "via": "none"},
+    ]
+    assert clean_passport({})["compatibility"] == []
+    for bad in (
+        {"compatibility": [{"id": "homekit", "via": "native"}]},
+        {"compatibility": [{"id": "alexa", "via": "cloud"}]},
+    ):
+        with pytest.raises(PassportError):
+            clean_passport(bad)

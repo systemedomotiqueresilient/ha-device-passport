@@ -93,8 +93,12 @@ const I18N = {
     acc_other: "Other", acc_direct_remote: "Remote or sensor paired to the same bridge",
     no_access: "Nothing left", ha_only: "Home Assistant only", to_check: "To check",
     f_ha_only: "Home Assistant only (no other channel)", f_to_check: "Resilience to check",
-    wish_ha_only: "Warning: this product would have no other channel than Home Assistant.",
     suggested_oi: "Suggested from the integration: {v}",
+    compat: "Announced compatibility", compat_intro: "What the product sheet announces. For each ecosystem, how the product gets there.",
+    compat_reminder: "Announced compatibility (product sheet)",
+    ce_apple_home: "Apple Home (HomeKit)", ce_google_home: "Google Home", ce_alexa: "Alexa", ce_smartthings: "SmartThings",
+    cw_: "Not specified", cw_none: "Not compatible", cw_native: "Native", cw_matter: "Through Matter", cw_bridge: "Through a bridge or hub",
+    compat_ha_only: "Warning: according to its product sheet, this product would have no other channel than Home Assistant.",
     legend: "What do these answers mean?",
     res_intro: "What still works when something fails. Device Passport tests nothing: it keeps what you have checked.",
     eco_hint: "Where you can still control this device without Home Assistant. For a bridge (Hue, Aqara…), choose \"This device and those that go through it\": its devices also get this ecosystem, without ticking it on each one.",
@@ -191,8 +195,12 @@ const I18N = {
     acc_other: "Autre", acc_direct_remote: "Télécommande ou capteur appairé au même pont",
     no_access: "Plus rien", ha_only: "Home Assistant seul", to_check: "À vérifier",
     f_ha_only: "Home Assistant seul canal", f_to_check: "Résilience à vérifier",
-    wish_ha_only: "Attention : ce produit n'aurait que Home Assistant comme canal.",
     suggested_oi: "Suggéré d'après l'intégration : {v}",
+    compat: "Compatibilité annoncée", compat_intro: "Ce qu'annonce la fiche produit. Pour chaque écosystème, comment le produit y va.",
+    compat_reminder: "Compatibilité annoncée (fiche produit)",
+    ce_apple_home: "Maison d'Apple (HomeKit)", ce_google_home: "Google Home", ce_alexa: "Alexa", ce_smartthings: "SmartThings",
+    cw_: "Non renseigné", cw_none: "Non compatible", cw_native: "En natif", cw_matter: "Par Matter", cw_bridge: "Par un pont ou un hub",
+    compat_ha_only: "Attention : d'après sa fiche produit, ce produit n'aurait que Home Assistant comme canal.",
     legend: "Que veulent dire ces réponses ?",
     res_intro: "Ce qui marche encore en cas de panne. Device Passport ne teste rien : il garde ce que vous avez vérifié.",
     eco_hint: "Par où vous pouvez encore piloter cet appareil sans Home Assistant. Pour un pont (Hue, Aqara…), choisissez « Cet appareil et ceux qui passent par lui » : ses appareils reçoivent aussi cet écosystème, sans avoir à le cocher sur chacun.",
@@ -206,6 +214,8 @@ const COMM = ["ethernet", "knx", "modbus", "wired_other", "zigbee", "zwave", "wi
   "bluetooth", "thread", "matter_wifi", "matter_thread", "proprietary_rf", "other"];
 const WIRING = ["", "neutral_required", "no_neutral", "both"];
 const ECOSYSTEMS = ["homekit", "matter_apple", "matter_google", "google_home", "alexa", "smartthings", "other"];
+const COMPAT_ECOSYSTEMS = ["apple_home", "google_home", "alexa", "smartthings"];
+const COMPAT_WAYS = ["", "none", "native", "matter", "bridge"];
 const OFFLINE = ["", "works", "degraded", "lost", "unknown"];
 const HA_ACCESS = ["apple_home", "google_home", "voice", "manufacturer_app", "physical", "other"];
 const LAN_ACCESS = ["physical", "direct_remote", "other"];
@@ -654,7 +664,7 @@ class DevicePassportPanel extends HTMLElement {
     return { product_type: "", product_type_text: "", purchase_date: "", shop: "", price: null,
       currency: "", warranty_end: "", serial: "", manufacturer_links: [], merchant_links: [],
       wiring: "", min_load_w: null, bypass_required: false, communication: [], ecosystems: [], ecosystem_no_inherit: false, ecosystem_checked: "",
-      offline_internet: "", reflash_possible: false, if_ha_down: null, if_lan_down: null,
+      offline_internet: "", reflash_possible: false, compatibility: [], if_ha_down: null, if_lan_down: null,
       notes: "", replaces: [], invoices: [] };
   }
 
@@ -838,7 +848,9 @@ class DevicePassportPanel extends HTMLElement {
       tech.append(h("div", { class: "muted" }, this.t("suggested"), " ",
         device.suggested_communication.map((c) => this.t(`c_${c}`)).join(", ")));
     } else tech.append(h("div", { class: "muted" }, this.t("none")));
-    wrap.append(tech, this._renderResilience(id, device, p, manual));
+    const isWish = manual && (p.status || "owned") !== "owned";
+    wrap.append(tech, isWish ? this._renderCompat(p, true) : this._renderResilience(id, device, p, manual));
+    if (!isWish && p.compatibility?.length) wrap.append(this._renderCompat(p, false));
 
     const links = h("div", { class: "card" }, h("h2", {}, this.t("manufacturer_links")));
     if (!p.manufacturer_links.length) links.append(h("div", { class: "muted" }, this.t("none")));
@@ -881,9 +893,6 @@ class DevicePassportPanel extends HTMLElement {
   _renderResilience(id, device, p, manual) {
     const card = h("div", { class: "card" }, h("h2", {}, this.t("resilience")),
       h("div", { class: "muted hint" }, this.t("res_intro")));
-    if (manual && (p.status || "owned") === "wish" && Array.isArray(p.if_ha_down) && !p.if_ha_down.length) {
-      card.append(h("div", { class: "badge alert" }, this.t("wish_ha_only")));
-    }
     const info = this._data.resilience?.[id];
     const ecosystems = info ? info.ecosystems : (p.ecosystems || []).map((e) => ({ ...e, origin: "manual" }));
     const dl = h("dl");
@@ -909,6 +918,34 @@ class DevicePassportPanel extends HTMLElement {
       h("div", { class: "muted hint" }, this.t("oi_hint")),
       h("div", { class: "muted hint" }, this.t("access_hint", { none: this.t("ha_only") }))));
     return card;
+  }
+
+  // What the product sheet announces (wishes; a reminder once owned)
+  _renderCompat(p, wish) {
+    const card = h("div", { class: "card" }, h("h2", {}, this.t(wish ? "compat" : "compat_reminder")));
+    if (wish) card.append(h("div", { class: "muted hint" }, this.t("compat_intro")));
+    const list = p.compatibility || [];
+    if (wish && list.length && list.every((c) => c.via === "none")) {
+      card.append(h("div", { class: "badge alert" }, this.t("compat_ha_only")));
+    }
+    if (!list.length) card.append(h("div", { class: "muted" }, this.t("cw_")));
+    else card.append(h("dl", {}, list.map((c) => [h("dt", {}, this.t(`ce_${c.id}`)),
+      h("dd", {}, h("span", { class: `badge ${c.via === "none" ? "" : "ok"}` }, this.t(`cw_${c.via}`)))])));
+    return card;
+  }
+
+  _compatEditor(p) {
+    p.compatibility = [...(p.compatibility || [])];
+    return h("div", { class: "card" }, h("h2", {}, this.t("compat")),
+      h("div", { class: "muted hint" }, this.t("compat_intro")),
+      h("div", { class: "grid2" }, COMPAT_ECOSYSTEMS.map((eco) => {
+        const current = p.compatibility.find((c) => c.id === eco)?.via || "";
+        return h("div", {}, h("label", {}, this.t(`ce_${eco}`)),
+          h("select", { onchange: (ev) => {
+            p.compatibility = p.compatibility.filter((c) => c.id !== eco);
+            if (ev.target.value) p.compatibility.push({ id: eco, via: ev.target.value });
+          } }, COMPAT_WAYS.map((w) => h("option", { value: w, selected: current === w }, this.t(`cw_${w}`)))));
+      })));
   }
 
   // Access lists: null = not filled in, [] = nothing left, [..] = what remains
@@ -1019,7 +1056,7 @@ class DevicePassportPanel extends HTMLElement {
         h("div", { class: "grid2" },
           h("div", {}, h("label", {}, this.t("name")), input("name", "text", { required: true })),
           h("div", {}, h("label", {}, this.t("status")),
-            h("select", { onchange: (ev) => { p.status = ev.target.value; if (p.status !== "owned") p.parent = ""; parentBox.style.display = p.status === "owned" ? "" : "none"; } },
+            h("select", { onchange: (ev) => { p.status = ev.target.value; if (p.status !== "owned") p.parent = ""; parentBox.style.display = p.status === "owned" ? "" : "none"; form._showCards?.(); } },
               STATUSES.map((st) => h("option", { value: st, selected: (p.status || "owned") === st }, this.t(`st_${st}`))))),
           h("div", {}, h("label", {}, this.t("manufacturer")), input("manufacturer")),
           h("div", {}, h("label", {}, this.t("model")), input("model")),
@@ -1102,7 +1139,7 @@ class DevicePassportPanel extends HTMLElement {
       }
     };
     drawEco();
-    form.append(h("div", { class: "card" }, h("h2", {}, this.t("resilience")),
+    const resilienceCard = h("div", { class: "card" }, h("h2", {}, this.t("resilience")),
       h("div", { class: "muted hint" }, this.t("res_intro")),
       h("h3", {}, this.t("ecosystems")), h("div", { class: "muted hint" }, this.t("eco_hint")), ecoRows,
       device?.via_device_id ? h("div", { class: "checks" }, h("label", {}, h("input", { type: "checkbox", checked: !!p.ecosystem_no_inherit,
@@ -1120,7 +1157,16 @@ class DevicePassportPanel extends HTMLElement {
       h("h3", {}, this.t("if_ha_down")), h("div", { class: "muted hint" }, this.t("access_hint", { none: this.t("ha_only") })),
       this._accessEditor(p, "if_ha_down", HA_ACCESS),
       h("h3", {}, this.t("if_lan_down")), h("div", { class: "muted hint" }, this.t("access_hint", { none: this.t("no_access") })),
-      this._accessEditor(p, "if_lan_down", LAN_ACCESS)));
+      this._accessEditor(p, "if_lan_down", LAN_ACCESS));
+    const compatCard = this._compatEditor(p);
+    const showCards = () => {
+      const wish = manual && (p.status || "owned") !== "owned";
+      resilienceCard.style.display = wish ? "none" : "";
+      compatCard.style.display = wish ? "" : "none";
+    };
+    showCards();
+    form.append(compatCard, resilienceCard);
+    form._showCards = showCards;
 
     const field = (obj, key, type, placeholder) => h("input", { type, value: obj[key] ?? "", placeholder,
       oninput: (ev) => { obj[key] = ev.target.value; } });

@@ -19,6 +19,8 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     COMMUNICATION_VALUES,
+    COMPAT_ECOSYSTEMS,
+    COMPAT_WAYS,
     ECOSYSTEM_SCOPES,
     ECOSYSTEMS,
     HA_DOWN_ACCESS,
@@ -163,6 +165,7 @@ def clean_passport(fields: dict[str, Any], manual: bool = False) -> dict[str, An
         "min_load_w": clean_number(fields.get("min_load_w")),
         "bypass_required": bool(fields.get("bypass_required")),
         "communication": communication,
+        "compatibility": _clean_compatibility(fields.get("compatibility")),
         "ecosystems": _clean_ecosystems(fields.get("ecosystems")),
         "ecosystem_no_inherit": bool(fields.get("ecosystem_no_inherit")),
         "ecosystem_checked": clean_date(fields.get("ecosystem_checked")),
@@ -202,6 +205,17 @@ def _clean_ecosystems(raw: Any) -> list[dict[str, str]]:
         scope = clean_choice(item.get("scope") or "direct", ECOSYSTEM_SCOPES)
         if all(existing["id"] != ecosystem for existing in result):
             result.append({"id": ecosystem, "scope": scope})
+    return result
+
+
+def _clean_compatibility(raw: Any) -> list[dict[str, str]]:
+    """What the product sheet announces: ecosystem and way (native, Matter, bridge, none)."""
+    result: list[dict[str, str]] = []
+    for item in raw or []:
+        ecosystem = clean_choice(item.get("id"), COMPAT_ECOSYSTEMS)
+        way = clean_choice(item.get("via"), COMPAT_WAYS)
+        if all(existing["id"] != ecosystem for existing in result):
+            result.append({"id": ecosystem, "via": way})
     return result
 
 

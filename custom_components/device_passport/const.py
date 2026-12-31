@@ -70,6 +70,9 @@ ECOSYSTEMS: Final = (
     "other",
 )
 ECOSYSTEM_SCOPES: Final = ("bridge", "direct")
+# What a product sheet announces (wishes): ecosystem and how the product gets there
+COMPAT_ECOSYSTEMS: Final = ("apple_home", "google_home", "alexa", "smartthings")
+COMPAT_WAYS: Final = ("none", "native", "matter", "bridge")
 OFFLINE_INTERNET_VALUES: Final = ("", "works", "degraded", "lost", "unknown")
 # Ways to use a device when Home Assistant is down
 HA_DOWN_ACCESS: Final = (

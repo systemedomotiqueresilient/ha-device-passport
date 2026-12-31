@@ -74,7 +74,7 @@ Les dates et les heures suivent votre profil Home Assistant (langue, format de d
 
 ### Envies
 
-L'onglet **Envies** garde les produits que vous pensez acheter : pages du fabricant et pages marchandes avec leurs variantes et leurs prix, notes, et les appareils que le produit remplacerait (l'appareil remplacé affiche alors « Remplacement prévu »). Une envie est *Envie*, *Possédé* ou *Abandonnée* :
+L'onglet **Envies** garde les produits que vous pensez acheter : pages du fabricant et pages marchandes avec leurs variantes et leurs prix, notes, compatibilité annoncée par la fiche produit (Maison d'Apple, Google Home, Alexa, SmartThings : en natif, par Matter ou par un pont), et les appareils que le produit remplacerait (l'appareil remplacé affiche alors « Remplacement prévu »). Une envie est *Envie*, *Possédé* ou *Abandonnée* :
 
 - *Je l'ai acheté* fait passer l'envie en matériel possédé ; quand une facture est rattachée à une envie, la fiche le propose.
 - Quand le produit apparaît dans Home Assistant, sa fiche est déplacée vers l'appareil (achat, liens, notes, factures). Un appareil de même fabricant et de même modèle est proposé automatiquement ; tout autre appareil peut être choisi.
@@ -87,7 +87,7 @@ Pour chaque appareil, la carte **Résilience** note ce qui fonctionne encore qua
 - **Sans Internet** : fonctionne, dégradé, perdu ou inconnu ; suggéré d'après l'`iot_class` de l'intégration, toujours modifiable. *Contrôle local possible après reflashage* peut être coché.
 - **Si Home Assistant tombe** et **si le réseau local tombe** : les accès qui restent (Maison d'Apple, Google Home, assistant vocal, app du fabricant en local, commande physique ou liaison Zigbee directe, télécommande appairée au même pont…), ou *plus rien*. Laissé vide, l'appareil compte comme *à vérifier*, jamais comme un point faible.
 
-Les filtres *Home Assistant seul canal* et *Résilience à vérifier* listent les points faibles et ce qui reste à renseigner. Une envie qui n'aurait que Home Assistant comme canal affiche un avertissement.
+Les filtres *Home Assistant seul canal* et *Résilience à vérifier* listent les points faibles et ce qui reste à renseigner. La carte Résilience concerne les appareils installés ; une envie dont la fiche produit n'annonce aucun écosystème compatible affiche un avertissement.
 
 #### Action `device_passport.get_resilience`
 
