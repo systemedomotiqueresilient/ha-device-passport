@@ -58,8 +58,8 @@ Ouvrir **Device Passport** dans la barre latérale (administrateurs seulement).
 
 Chercher, filtrer (avec ou sans fiche, hors Home Assistant, Home Assistant seul canal, résilience à vérifier, orphelines), ouvrir un appareil, *Modifier*, *Enregistrer*. Une fiche contient :
 
-- **Type de produit** (pont, ampoule, prise, interrupteur, bouton, module volet, capteur, chauffage…), suggéré d'après les entités de l'appareil.
-- **Achat** : date, magasin ou site (une adresse comme `boutique.example` devient un lien), prix avec sa monnaie (celle de Home Assistant par défaut), fin de garantie avec un raccourci « +2 ans » et les jours restants, numéro de série.
+- **Type de produit** (pont, ampoule, prise, interrupteur, bouton, module volet, capteur, chauffage…), suggéré d'après les entités de l'appareil, dans la carte Identité.
+- **Achat** : date, magasin ou site (une adresse comme `boutique.example` devient un lien), prix avec sa monnaie (celle de Home Assistant par défaut), fin de garantie avec un raccourci « +2 ans » et les jours restants, numéro de série (une fois le produit possédé).
 - **Câblage** : *Neutre obligatoire*, *Sans neutre* ou *Avec ou sans neutre*, charge minimale, bypass requis.
 - **Communication** (Zigbee, Z-Wave, Wi-Fi, Bluetooth, Thread, Matter, KNX, Ethernet…), suggérée d'après l'intégration de l'appareil.
 - **Résilience** (voir plus bas).

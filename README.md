@@ -56,8 +56,8 @@ Open **Device Passport** in the sidebar (administrators only).
 
 Search, filter (with or without a passport, outside Home Assistant, Home Assistant only, resilience to check, orphans), open a device, *Edit*, *Save*. A passport holds:
 
-- **Product type** (bridge, bulb, plug, switch, button, shutter module, sensor, heating…), suggested from the device's entities.
-- **Purchase**: date, shop or website (an address such as `shop.example` becomes a link), price with its currency (Home Assistant's by default), end of warranty with a "+2 years" shortcut and the days left, serial number.
+- **Product type** (bridge, bulb, plug, switch, button, shutter module, sensor, heating…), suggested from the device's entities, in the identity card.
+- **Purchase**: date, shop or website (an address such as `shop.example` becomes a link), price with its currency (Home Assistant's by default), end of warranty with a "+2 years" shortcut and the days left, serial number (once the product is owned).
 - **Wiring**: *Neutral required*, *No neutral* or *With or without neutral*, minimum load, bypass required.
 - **Communication** (Zigbee, Z-Wave, Wi-Fi, Bluetooth, Thread, Matter, KNX, Ethernet…), suggested from the device's integration.
 - **Resilience** (see below).

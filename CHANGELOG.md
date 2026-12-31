@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Product type moves from the purchase card to the identity card. On a wish, the purchase card goes to the bottom and has no serial number (it is filled in once the product is received and owned).
 - Wishes no longer show the resilience card (outages, last checked, inheritance only make sense once the product is installed and tested); the warning "no other channel than Home Assistant" on a wish now comes from its announced compatibility.
 
 - Clearer ecosystem choices: "This device only" (was "direct") and "This device and those that go through it" (was "as a bridge"), with an explanation that a bridge's devices get its ecosystem without ticking it on each one.

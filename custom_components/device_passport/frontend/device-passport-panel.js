@@ -681,7 +681,7 @@ class DevicePassportPanel extends HTMLElement {
       if (!passport) return wrap;
       if (!this._state.editing) wrap.append(this._renderManualIdentity(passport), this._renderManualActions(id, passport));
     } else if (!device) wrap.append(this._renderOrphan(id));
-    else wrap.append(this._renderIdentity(device), this._renderDisplay(device));
+    else wrap.append(this._renderIdentity(device, this._state.editing ? null : passport), this._renderDisplay(device));
     if (this._state.editing && (device || manual)) {
       wrap.append(this._renderForm(id, device, passport, manual));
     } else {
@@ -701,9 +701,9 @@ class DevicePassportPanel extends HTMLElement {
     return wrap;
   }
 
-  _renderIdentity(device) {
+  _renderIdentity(device, passport) {
     const rows = [
-      ["manufacturer", device.manufacturer], ["model", device.model], ["model_id", device.model_id],
+      ["product_type", this._typeLabel(passport)], ["manufacturer", device.manufacturer], ["model", device.model], ["model_id", device.model_id],
       ["serial_ha", device.serial_number], ["firmware", device.sw_version], ["area", device.area],
       ["integrations", device.integrations.map((d) => this._integrationName(device, d)).join(", ")],
     ].filter(([, v]) => v);
@@ -714,7 +714,7 @@ class DevicePassportPanel extends HTMLElement {
   _renderManualIdentity(p) {
     const parent = p.parent ? (this._device(p.parent) ? this._deviceName(p.parent) : this.t("parent_missing")) : "";
     const rows = [["status", this.t(`st_${p.status || "owned"}`)], ["name", p.name],
-      ["manufacturer", p.manufacturer], ["model", p.model], ["parent", parent]]
+      ["product_type", this._typeLabel(p)], ["manufacturer", p.manufacturer], ["model", p.model], ["parent", parent]]
       .filter(([, v]) => v);
     const card = h("div", { class: "card" }, h("h2", {}, this.t("manual_identity")),
       h("dl", {}, rows.map(([k, v]) => [h("dt", {}, this.t(k)), h("dd", {},
@@ -824,17 +824,18 @@ class DevicePassportPanel extends HTMLElement {
   _renderView(id, device, p, manual) {
     const wrap = h("div");
     const currency = this._currency(p);
+    const isWish = manual && (p.status || "owned") !== "owned";
     const purchase = [
-      ["product_type", this._typeLabel(p)],
       ["purchase_date", p.purchase_date ? this._fmtDate(p.purchase_date) : ""],
       ["shop", p.shop ? this._shopNode(p.shop) : ""],
       ["price", this._fmtMoney(p.price, currency)],
       ["warranty_end", p.warranty_end ? `${this._fmtDate(p.warranty_end)} — ${this._warranty(p)}` : ""],
-      ["serial", p.serial],
+      ["serial", isWish ? "" : p.serial],
     ].filter(([, v]) => v);
-    wrap.append(h("div", { class: "card" }, h("h2", {}, this.t("purchase")),
+    const purchaseCard = h("div", { class: "card" }, h("h2", {}, this.t("purchase")),
       purchase.length ? h("dl", {}, purchase.map(([k, v]) => [h("dt", {}, this.t(k)), h("dd", {}, v)]))
-        : h("div", { class: "muted" }, this.t("none"))));
+        : h("div", { class: "muted" }, this.t("none")));
+    if (!isWish) wrap.append(purchaseCard);
 
     const tech = h("div", { class: "card" }, h("h2", {}, this.t("wiring")));
     if (p.wiring) {
@@ -848,7 +849,6 @@ class DevicePassportPanel extends HTMLElement {
       tech.append(h("div", { class: "muted" }, this.t("suggested"), " ",
         device.suggested_communication.map((c) => this.t(`c_${c}`)).join(", ")));
     } else tech.append(h("div", { class: "muted" }, this.t("none")));
-    const isWish = manual && (p.status || "owned") !== "owned";
     wrap.append(tech, isWish ? this._renderCompat(p, true) : this._renderResilience(id, device, p, manual));
     if (!isWish && p.compatibility?.length) wrap.append(this._renderCompat(p, false));
 
@@ -876,6 +876,7 @@ class DevicePassportPanel extends HTMLElement {
     }
     wrap.append(this._renderPassportInvoices(id, device, p, manual));
     if (p.notes) wrap.append(h("div", { class: "card" }, h("h2", {}, this.t("notes")), h("div", { style: "white-space:pre-wrap" }, p.notes)));
+    if (isWish) wrap.append(purchaseCard);
 
     const actions = h("div", { class: "row" });
     if (device || manual) actions.append(h("button", { class: "btn", onclick: () => this._set({ editing: true, message: "" }) }, this.t("edit")));
@@ -1036,6 +1037,12 @@ class DevicePassportPanel extends HTMLElement {
     const input = (key, type = "text", extra = {}) => h("input", {
       type, value: p[key] ?? "", oninput: (ev) => { p[key] = ev.target.value; }, ...extra });
     const form = h("div");
+    const otherType = h("div", { style: p.product_type === "other" ? "" : "display:none" },
+      h("label", {}, this.t("pt_other_text")), input("product_type_text"));
+    const typeField = h("div", {}, h("label", {}, this.t("product_type")),
+      h("select", { onchange: (ev) => { p.product_type = ev.target.value; otherType.style.display = p.product_type === "other" ? "" : "none"; } },
+        PRODUCT_TYPES.map((t) => h("option", { value: t, selected: p.product_type === t }, this.t(`pt_${t}`)))),
+      device?.suggested_product_type ? h("div", { class: "muted" }, this.t("suggested_type", { t: this.t(`pt_${device.suggested_product_type}`) })) : "");
 
     if (manual) {
       const parents = this._data.devices.filter((d) => !d.hidden || this._data.passports[d.id] || d.id === p.parent);
@@ -1058,6 +1065,7 @@ class DevicePassportPanel extends HTMLElement {
           h("div", {}, h("label", {}, this.t("status")),
             h("select", { onchange: (ev) => { p.status = ev.target.value; if (p.status !== "owned") p.parent = ""; parentBox.style.display = p.status === "owned" ? "" : "none"; form._showCards?.(); } },
               STATUSES.map((st) => h("option", { value: st, selected: (p.status || "owned") === st }, this.t(`st_${st}`))))),
+          typeField, otherType,
           h("div", {}, h("label", {}, this.t("manufacturer")), input("manufacturer")),
           h("div", {}, h("label", {}, this.t("model")), input("model")),
           h("div", {}, h("label", {}, this.t("replaces")), chips,
@@ -1073,18 +1081,15 @@ class DevicePassportPanel extends HTMLElement {
                 [d.name, d.manufacturer, d.area].filter(Boolean).join(" · ")))));
     }
 
-    const otherType = h("div", { style: p.product_type === "other" ? "" : "display:none" },
-      h("label", {}, this.t("pt_other_text")), input("product_type_text"));
+    if (!manual) form.append(h("div", { class: "card" }, h("div", { class: "grid2" }, typeField, otherType)));
     const warranty = input("warranty_end", "date");
     const settingsCurrency = this._data.settings.currency || "EUR";
     const currencies = [...new Set([settingsCurrency, ...CURRENCIES, p.currency].filter(Boolean))];
-    form.append(h("div", { class: "card" }, h("h2", {}, this.t("purchase")),
+    const serialBox = h("div", {}, h("label", {}, this.t("serial")), input("serial"));
+    const purchaseTop = h("div");
+    const purchaseBottom = h("div");
+    const purchaseCard = h("div", { class: "card" }, h("h2", {}, this.t("purchase")),
       h("div", { class: "grid2" },
-        h("div", {}, h("label", {}, this.t("product_type")),
-          h("select", { onchange: (ev) => { p.product_type = ev.target.value; otherType.style.display = p.product_type === "other" ? "" : "none"; } },
-            PRODUCT_TYPES.map((t) => h("option", { value: t, selected: p.product_type === t }, this.t(`pt_${t}`)))),
-          device?.suggested_product_type ? h("div", { class: "muted" }, this.t("suggested_type", { t: this.t(`pt_${device.suggested_product_type}`) })) : ""),
-        otherType,
         h("div", {}, h("label", {}, this.t("purchase_date")), input("purchase_date", "date")),
         h("div", {}, h("label", {}, this.t("shop")), this._shopInput(p)),
         h("div", {}, h("label", {}, this.t("price")),
@@ -1101,8 +1106,9 @@ class DevicePassportPanel extends HTMLElement {
               p.warranty_end = d.toISOString().slice(0, 10);
               warranty.value = p.warranty_end;
             } }, this.t("plus_2y")))),
-        h("div", {}, h("label", {}, this.t("serial")), input("serial")),
-      )));
+        serialBox,
+      ));
+    form.append(purchaseTop);
 
     form.append(h("div", { class: "card" }, h("h2", {}, this.t("wiring")),
       h("select", { onchange: (ev) => { p.wiring = ev.target.value; } },
@@ -1163,6 +1169,8 @@ class DevicePassportPanel extends HTMLElement {
       const wish = manual && (p.status || "owned") !== "owned";
       resilienceCard.style.display = wish ? "none" : "";
       compatCard.style.display = wish ? "" : "none";
+      serialBox.style.display = wish ? "none" : "";
+      (wish ? purchaseBottom : purchaseTop).append(purchaseCard);
     };
     showCards();
     form.append(compatCard, resilienceCard);
@@ -1200,6 +1208,7 @@ class DevicePassportPanel extends HTMLElement {
 
     form.append(h("div", { class: "card" }, h("h2", {}, this.t("notes")),
       h("textarea", { value: p.notes || "", oninput: (ev) => { p.notes = ev.target.value; } })));
+    form.append(purchaseBottom);
 
     form.append(h("div", { class: "row" },
       h("button", { class: "btn", onclick: async () => {
