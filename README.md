@@ -14,6 +14,7 @@ Device Passport keeps what Home Assistant does not: where and when a device was 
 - One passport per Home Assistant device, plus passports for hardware Home Assistant cannot see (PoE injector, power supply…), attached to their device.
 - Invoices stored once (SHA-256), dropped in a folder or sent from the panel, linked to several devices.
 - Automatic filters that hide what you never bought (network probes, services, virtual devices).
+- Wishes for future purchases, and what still works without Internet, without Home Assistant or without the local network.
 
 **Status:** In the Home Assistant Marketplace catalog.
 
@@ -53,12 +54,13 @@ Open **Device Passport** in the sidebar (administrators only).
 
 ### Devices
 
-Search, filter (with or without a passport, outside Home Assistant, orphans), open a device, *Edit*, *Save*. A passport holds:
+Search, filter (with or without a passport, outside Home Assistant, Home Assistant only, resilience to check, orphans), open a device, *Edit*, *Save*. A passport holds:
 
 - **Product type** (bridge, bulb, plug, switch, button, shutter module, sensor, heating…), suggested from the device's entities.
 - **Purchase**: date, shop or website (an address such as `shop.example` becomes a link), price with its currency (Home Assistant's by default), end of warranty with a "+2 years" shortcut and the days left, serial number.
 - **Wiring**: *Neutral required*, *No neutral* or *With or without neutral*, minimum load, bypass required.
-- **Communication** (Zigbee, Z-Wave, Wi-Fi, Bluetooth, Thread, Matter, KNX, Ethernet…), suggested from the device's integration, and **local control**.
+- **Communication** (Zigbee, Z-Wave, Wi-Fi, Bluetooth, Thread, Matter, KNX, Ethernet…), suggested from the device's integration.
+- **Resilience** (see below).
 - **Links**: several manufacturer pages and several shop pages, each with a variant (colour, size…); the shop pages are shown as a table.
 - **Invoices** and notes.
 
@@ -67,6 +69,37 @@ Dates and times follow your Home Assistant profile (language, date format, time 
 ### Hardware outside Home Assistant
 
 *Hardware outside Home Assistant* creates a passport for a device Home Assistant does not know, such as the PoE injector of a Zigbee coordinator. It can be attached to a Home Assistant device: the device lists it under **Accessories**, and *Add an accessory* creates one directly from the device's page. One level only: an accessory has no accessories of its own. Consumables such as cables need no passport; their invoice can go on the device's passport.
+
+### Wishes
+
+The **Wishes** tab keeps the products you are thinking of buying: manufacturer and shop pages with their variants and prices, notes, and the devices the product would replace (the replaced device then shows "Planned replacement"). A wish is *Wish*, *Owned* or *Abandoned*:
+
+- *I bought it* turns the wish into owned hardware; when an invoice is linked to a wish, the passport offers to do it.
+- When the product appears in Home Assistant, its passport moves to the device (purchase, links, notes, invoices). A device with the same manufacturer and model is proposed automatically; any other device can be chosen.
+
+### Resilience
+
+For each device, the **Resilience** card records what still works when something fails. Device Passport only keeps what you enter: it never checks Internet, never talks to the devices, and is not an alarm.
+
+- **Ecosystems**: Apple Home (HomeKit), Matter (Apple or Google), Google Home, Alexa, SmartThings, other; *direct*, or *as a bridge*: the devices behind a bridge inherit its ecosystems, unless a device is marked as not exposed by its bridge. A "last checked" date can be kept.
+- **Without Internet**: works, degraded, lost or unknown; suggested from the integration's `iot_class`, always editable. *Local control possible after reflashing* can be ticked.
+- **If Home Assistant is down** and **if the local network is down**: the ways that remain (Apple Home, Google Home, voice assistant, manufacturer app in local mode, physical control or Zigbee binding, remote paired to the same bridge…), or *nothing left*. Left empty, the device is counted as *to check*, never as a weak point.
+
+The filters *Home Assistant only (no other channel)* and *Resilience to check* list the weak points and what remains to be filled in. A wish that would have no other channel than Home Assistant shows a warning.
+
+#### Action `device_passport.get_resilience`
+
+Returns the devices with a passport and their status for an outage (`internet`, `ha` or `lan`), optionally for one area or one ecosystem: `works`, `degraded`, `lost`, `unknown` or `to_check`, with the remaining ways and the ecosystems.
+
+```yaml
+action: device_passport.get_resilience
+data:
+  outage: internet
+  area: kitchen
+response_variable: resilience
+```
+
+An automation can, for example, call it when two Ping targets on the Internet have been unreachable for three minutes, then send a local notification with the devices that still work. Device Passport does not send it itself.
 
 ### Invoices
 

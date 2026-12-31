@@ -71,6 +71,30 @@ const I18N = {
     manual_hint: "For hardware Home Assistant does not know: PoE injector, power supply, unmanaged switch… Consumables such as cables need no passport: their invoice can go on the device's passport.",
     e_name_required: "a name is required", e_parent_not_found: "the parent device no longer exists",
     e_invalid_currency: "a currency is a 3-letter code (EUR, USD…)", e_passport_not_found: "passport not found",
+    wishes: "Wishes", new_wish: "New wish", show_abandoned: "Show abandoned wishes",
+    status: "Status", st_owned: "Owned", st_wish: "Wish", st_abandoned: "Abandoned",
+    replaces: "Replaces", add_replaced: "Add a device it replaces…", replaced_by: "Planned replacement: {n}",
+    bought: "I bought it", abandon: "Abandon", revive: "Back to wishes",
+    wish_invoice: "An invoice is linked: has this wish been bought?",
+    appeared: "This device has appeared in Home Assistant: {n}", adopt: "Move this passport to it",
+    adopt_title: "Is this hardware now in Home Assistant?", adopt_pick: "Choose the device…",
+    best_price: "From {p}", no_wish: "No wish yet.", wish_hint: "A wish keeps the manufacturer and shop pages of a product you are thinking of buying. Once bought, it becomes owned hardware; when it appears in Home Assistant, its passport moves to the device.",
+    e_replaces_not_found: "a replaced device no longer exists",
+    resilience: "Resilience", ecosystems: "Ecosystems", eco_homekit: "Apple Home (HomeKit)",
+    eco_matter_apple: "Matter (Apple)", eco_matter_google: "Matter (Google)", eco_google_home: "Google Home",
+    eco_alexa: "Alexa", eco_smartthings: "SmartThings", eco_other: "Other",
+    scope_bridge: "as a bridge (its devices inherit)", scope_direct: "direct", inherited_from: "inherited from {n}",
+    no_inherit: "Not exposed through its bridge (no inheritance)", eco_checked: "Last checked",
+    offline_internet: "Without Internet", oi_: "Not specified", oi_works: "Works", oi_degraded: "Degraded",
+    oi_lost: "Lost", oi_unknown: "Unknown", reflash: "Local control possible after reflashing (ESPHome, Tasmota…)",
+    if_ha_down: "If Home Assistant is down", if_lan_down: "If the local network is down",
+    acc_apple_home: "Apple Home", acc_google_home: "Google Home", acc_voice: "Voice assistant",
+    acc_manufacturer_app: "Manufacturer app (local)", acc_physical: "Physical control (or Zigbee binding)",
+    acc_other: "Other", acc_direct_remote: "Remote or sensor paired to the same bridge",
+    no_access: "Nothing left", ha_only: "Home Assistant only", to_check: "To check",
+    f_ha_only: "Home Assistant only (no other channel)", f_to_check: "Resilience to check",
+    wish_ha_only: "Warning: this product would have no other channel than Home Assistant.",
+    suggested_oi: "Suggested from the integration: {v}",
   },
   fr: {
     title: "Device Passport", devices: "Appareils", invoices: "Factures",
@@ -139,17 +163,45 @@ const I18N = {
     manual_hint: "Pour le matériel que Home Assistant ne connaît pas : injecteur PoE, alimentation, switch non administrable… Les consommables comme les câbles n'ont pas besoin de fiche : leur facture peut aller sur la fiche de l'appareil.",
     e_name_required: "un nom est obligatoire", e_parent_not_found: "l'appareil parent n'existe plus",
     e_invalid_currency: "une monnaie est un code de 3 lettres (EUR, USD…)", e_passport_not_found: "fiche introuvable",
+    wishes: "Envies", new_wish: "Nouvelle envie", show_abandoned: "Afficher les envies abandonnées",
+    status: "Statut", st_owned: "Possédé", st_wish: "Envie", st_abandoned: "Abandonnée",
+    replaces: "Remplace", add_replaced: "Ajouter un appareil remplacé…", replaced_by: "Remplacement prévu : {n}",
+    bought: "Je l'ai acheté", abandon: "Abandonner", revive: "Remettre en envie",
+    wish_invoice: "Une facture est rattachée : cette envie a-t-elle été achetée ?",
+    appeared: "Cet appareil est apparu dans Home Assistant : {n}", adopt: "Y déplacer cette fiche",
+    adopt_title: "Ce matériel est-il maintenant dans Home Assistant ?", adopt_pick: "Choisir l'appareil…",
+    best_price: "À partir de {p}", no_wish: "Aucune envie pour l'instant.", wish_hint: "Une envie garde les pages fabricant et marchandes d'un produit que vous pensez acheter. Une fois acheté, il devient du matériel possédé ; quand il apparaît dans Home Assistant, sa fiche est déplacée vers l'appareil.",
+    e_replaces_not_found: "un appareil remplacé n'existe plus",
+    resilience: "Résilience", ecosystems: "Écosystèmes", eco_homekit: "Maison d'Apple (HomeKit)",
+    eco_matter_apple: "Matter (Apple)", eco_matter_google: "Matter (Google)", eco_google_home: "Google Home",
+    eco_alexa: "Alexa", eco_smartthings: "SmartThings", eco_other: "Autre",
+    scope_bridge: "en tant que pont (ses appareils héritent)", scope_direct: "direct", inherited_from: "hérité de {n}",
+    no_inherit: "Pas exposé par son pont (pas d'héritage)", eco_checked: "Dernière vérification",
+    offline_internet: "Sans Internet", oi_: "Non renseigné", oi_works: "Fonctionne", oi_degraded: "Dégradé",
+    oi_lost: "Perdu", oi_unknown: "Inconnu", reflash: "Contrôle local possible après reflashage (ESPHome, Tasmota…)",
+    if_ha_down: "Si Home Assistant tombe", if_lan_down: "Si le réseau local tombe",
+    acc_apple_home: "Maison d'Apple", acc_google_home: "Google Home", acc_voice: "Assistant vocal",
+    acc_manufacturer_app: "App du fabricant (en local)", acc_physical: "Commande physique (ou liaison Zigbee directe)",
+    acc_other: "Autre", acc_direct_remote: "Télécommande ou capteur appairé au même pont",
+    no_access: "Plus rien", ha_only: "Home Assistant seul", to_check: "À vérifier",
+    f_ha_only: "Home Assistant seul canal", f_to_check: "Résilience à vérifier",
+    wish_ha_only: "Attention : ce produit n'aurait que Home Assistant comme canal.",
+    suggested_oi: "Suggéré d'après l'intégration : {v}",
   },
 };
 
 const COMM = ["ethernet", "knx", "modbus", "wired_other", "zigbee", "zwave", "wifi",
   "bluetooth", "thread", "matter_wifi", "matter_thread", "proprietary_rf", "other"];
 const WIRING = ["", "neutral_required", "no_neutral", "both"];
-const LOCAL = ["", "local", "cloud_only", "after_flash"];
+const ECOSYSTEMS = ["homekit", "matter_apple", "matter_google", "google_home", "alexa", "smartthings", "other"];
+const OFFLINE = ["", "works", "degraded", "lost", "unknown"];
+const HA_ACCESS = ["apple_home", "google_home", "voice", "manufacturer_app", "physical", "other"];
+const LAN_ACCESS = ["physical", "direct_remote", "other"];
 const PRODUCT_TYPES = ["", "bridge", "bulb", "plug", "switch", "button", "shutter", "sensor",
   "heating", "camera", "media", "network", "power", "other"];
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "CAD"];
 const MANUAL_PREFIX = "manual_";
+const STATUSES = ["owned", "wish", "abandoned"];
 const DOMAIN_RE = /^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+(\/\S*)?$/i;
 
 function h(tag, attrs = {}, ...children) {
@@ -365,11 +417,19 @@ class DevicePassportPanel extends HTMLElement {
 
   _isManual(id) { return typeof id === "string" && id.startsWith(MANUAL_PREFIX); }
 
-  _manualItems() {
+  // statuses: which manual passports to list (owned hardware by default)
+  _manualItems(statuses = ["owned"]) {
     return Object.entries(this._data.passports)
-      .filter(([id]) => this._isManual(id))
-      .map(([id, p]) => ({ id, manual: true, name: p.name, manufacturer: p.manufacturer,
-        model: p.model, model_id: "", area: p.parent ? this._deviceName(p.parent) : "", parent: p.parent }));
+      .filter(([id, p]) => this._isManual(id) && statuses.includes(p.status || "owned"))
+      .map(([id, p]) => ({ id, manual: true, status: p.status || "owned", name: p.name,
+        manufacturer: p.manufacturer, model: p.model, model_id: "",
+        area: p.parent ? this._deviceName(p.parent) : "", parent: p.parent }));
+  }
+
+  // Save a manual passport with a few fields changed (status…)
+  async _saveManual(id, changes) {
+    const { invoices, snapshot, created_at, updated_at, manual, ...fields } = this._data.passports[id];
+    return this._ws({ type: "device_passport/save", device_id: id, passport: { ...fields, ...changes } }, this.t("saved"));
   }
 
   async _load() {
@@ -433,6 +493,9 @@ class DevicePassportPanel extends HTMLElement {
     root.append(h("div", { class: "tabs" },
       h("button", { class: `tab ${this._state.view === "devices" ? "active" : ""}`,
         onclick: () => this._set({ view: "devices", selected: null, editing: false, message: "" }) }, this.t("devices")),
+      h("button", { class: `tab ${this._state.view === "wishes" ? "active" : ""}`,
+        onclick: () => this._set({ view: "wishes", selected: null, editing: false, message: "" }) },
+        this.t("wishes"), this._data ? ` (${this._manualItems(["wish"]).length})` : ""),
       h("button", { class: `tab ${this._state.view === "invoices" ? "active" : ""}`,
         onclick: () => this._set({ view: "invoices", selected: null, editing: false, message: "" }) },
         this.t("invoices"),
@@ -446,12 +509,36 @@ class DevicePassportPanel extends HTMLElement {
     }
     if (this._state.view === "invoices") content.append(this._renderInvoices());
     else if (this._state.selected) content.append(this._renderPassport(this._state.selected));
+    else if (this._state.view === "wishes") content.append(this._renderWishes());
     else content.append(this._renderDeviceList());
     content.append(h("div", { class: "muted" }, this.t("version", { v: this._data.version })));
     root.append(content);
   }
 
   // ---------------------------------------------------------------- devices
+
+  _renderWishes() {
+    const wrap = h("div");
+    wrap.append(h("div", { class: "card" },
+      h("div", { class: "muted" }, this.t("wish_hint")),
+      h("div", { class: "row", style: "margin-top:8px" },
+        h("button", { class: "btn", onclick: () => this._set({ selected: "new", editing: true, newParent: "", newStatus: "wish", message: "" }) },
+          `+ ${this.t("new_wish")}`),
+        h("label", { class: "checks" }, h("input", { type: "checkbox", checked: !!this._state.showAbandoned,
+          onchange: (ev) => this._set({ showAbandoned: ev.target.checked }) }), this.t("show_abandoned")))));
+    const items = this._manualItems(this._state.showAbandoned ? ["wish", "abandoned"] : ["wish"])
+      .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    const list = h("div", { class: "card" });
+    if (!items.length) list.append(h("div", { class: "muted" }, this.t("no_wish")));
+    for (const item of items) list.append(this._deviceRow(item));
+    wrap.append(list);
+    return wrap;
+  }
+
+  _bestPrice(p) {
+    const prices = [p.price, ...p.merchant_links.map((l) => l.price)].filter((v) => typeof v === "number");
+    return prices.length ? this._fmtMoney(Math.min(...prices), this._currency(p)) : "";
+  }
 
   _renderDeviceList() {
     const wrap = h("div");
@@ -467,9 +554,9 @@ class DevicePassportPanel extends HTMLElement {
         oninput: (ev) => { this._state.search = ev.target.value; fill(); } }),
       h("div", { class: "row", style: "margin-top:8px" },
         h("select", { onchange: (ev) => { this._state.filter = ev.target.value; fill(); } },
-          ["all", "with", "without", "manual", "orphans"].map((f) =>
+          ["all", "with", "without", "manual", "ha_only", "to_check", "orphans"].map((f) =>
             h("option", { value: f, selected: this._state.filter === f }, this.t(`f_${f}`)))),
-        h("button", { class: "btn flat", onclick: () => this._set({ selected: "new", editing: true, newParent: "", message: "" }) },
+        h("button", { class: "btn flat", onclick: () => this._set({ selected: "new", editing: true, newParent: "", newStatus: "owned", message: "" }) },
           `+ ${this.t("add_manual")}`),
       ),
       this._hiddenToggle(fill),
@@ -498,6 +585,11 @@ class DevicePassportPanel extends HTMLElement {
       items = orphans.map((id) => ({ id, orphan: true, ...passports[id].snapshot, area: "" }));
     } else if (this._state.filter === "manual") {
       items = this._manualItems();
+    } else if (this._state.filter === "ha_only" || this._state.filter === "to_check") {
+      const wanted = this._state.filter === "ha_only" ? "lost" : "to_check";
+      const ids = Object.entries(this._data.resilience || {}).filter(([, info]) => info.ha.status === wanted).map(([key]) => key);
+      const byId = Object.fromEntries([...devices, ...this._manualItems()].map((d) => [d.id, d]));
+      items = ids.map((key) => byId[key]).filter(Boolean).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     } else {
       items = devices.filter((d) => {
         if (d.hidden && !this._state.showHidden) return false;
@@ -519,14 +611,20 @@ class DevicePassportPanel extends HTMLElement {
     const passport = this._data.passports[item.id];
     const badges = [];
     if (item.orphan) badges.push(h("span", { class: "badge alert" }, this.t("orphan")));
+    else if (item.manual && item.status === "wish") badges.push(h("span", { class: "badge strong" }, this.t("st_wish")));
+    else if (item.manual && item.status === "abandoned") badges.push(h("span", { class: "badge" }, this.t("st_abandoned")));
     else if (item.manual) badges.push(h("span", { class: "badge ok" }, this.t("manual")));
     else if (passport) badges.push(h("span", { class: "badge ok" }, this.t("passport")));
     if (passport?.product_type) badges.push(h("span", { class: "badge" }, this._typeLabel(passport)));
+    if (this._data.resilience?.[item.id]?.ha.status === "lost") badges.push(h("span", { class: "badge alert" }, this.t("ha_only")));
     if (passport?.invoices.length) badges.push(h("span", { class: "badge" }, this.t("count_invoices", { n: passport.invoices.length })));
     if (passport?.wiring) badges.push(h("span", { class: "badge strong" }, this.t(`w_${passport.wiring}`)));
     if (item.hidden) badges.push(h("span", { class: "badge" }, this.t("hidden_by", { r: this.t(`r_${item.hidden_reason}`) })));
     const sub = [item.manufacturer, item.model,
-      item.manual && item.parent ? this.t("accessory_of", { n: item.area }) : item.area].filter(Boolean).join(" · ");
+      item.manual && item.parent ? this.t("accessory_of", { n: item.area }) : item.area,
+      item.manual && item.status !== "owned" && passport ? this._bestPrice(passport) && this.t("best_price", { p: this._bestPrice(passport) }) : "",
+      item.manual && passport?.replaces?.length ? `${this.t("replaces")} : ${passport.replaces.map((r) => this._deviceName(r)).join(", ")}` : "",
+    ].filter(Boolean).join(" · ");
     return h("div", { class: "list-item", onclick: () => this._set({ selected: item.id, editing: false, message: "" }) },
       h("div", {}, h("div", {}, item.name || item.id), h("div", { class: "muted" }, sub)),
       h("div", { style: "text-align:right" }, badges));
@@ -537,8 +635,9 @@ class DevicePassportPanel extends HTMLElement {
   _emptyPassport() {
     return { product_type: "", product_type_text: "", purchase_date: "", shop: "", price: null,
       currency: "", warranty_end: "", serial: "", manufacturer_links: [], merchant_links: [],
-      wiring: "", min_load_w: null, bypass_required: false, communication: [], local_control: "",
-      notes: "", invoices: [] };
+      wiring: "", min_load_w: null, bypass_required: false, communication: [], ecosystems: [], ecosystem_no_inherit: false, ecosystem_checked: "",
+      offline_internet: "", reflash_possible: false, if_ha_down: null, if_lan_down: null,
+      notes: "", replaces: [], invoices: [] };
   }
 
   _renderPassport(id) {
@@ -552,7 +651,7 @@ class DevicePassportPanel extends HTMLElement {
       h("strong", {}, this._deviceName(id))));
     if (manual) {
       if (!passport) return wrap;
-      if (!this._state.editing) wrap.append(this._renderManualIdentity(passport));
+      if (!this._state.editing) wrap.append(this._renderManualIdentity(passport), this._renderManualActions(id, passport));
     } else if (!device) wrap.append(this._renderOrphan(id));
     else wrap.append(this._renderIdentity(device), this._renderDisplay(device));
     if (this._state.editing && (device || manual)) {
@@ -567,8 +666,9 @@ class DevicePassportPanel extends HTMLElement {
     const wrap = h("div");
     wrap.append(h("div", { class: "row", style: "margin-bottom:8px" },
       h("button", { class: "btn flat", onclick: () => this._set({ selected: null, editing: false, message: "" }) }, `← ${this.t("back")}`),
-      h("strong", {}, this.t("add_manual"))));
-    const p = { ...this._emptyPassport(), name: "", manufacturer: "", model: "", parent: this._state.newParent || "" };
+      h("strong", {}, this.t(this._state.newStatus === "wish" ? "new_wish" : "add_manual"))));
+    const p = { ...this._emptyPassport(), name: "", manufacturer: "", model: "",
+      parent: this._state.newParent || "", status: this._state.newStatus || "owned" };
     wrap.append(this._renderForm("new", null, p, true));
     return wrap;
   }
@@ -585,13 +685,58 @@ class DevicePassportPanel extends HTMLElement {
 
   _renderManualIdentity(p) {
     const parent = p.parent ? (this._device(p.parent) ? this._deviceName(p.parent) : this.t("parent_missing")) : "";
-    const rows = [["name", p.name], ["manufacturer", p.manufacturer], ["model", p.model], ["parent", parent]]
+    const rows = [["status", this.t(`st_${p.status || "owned"}`)], ["name", p.name],
+      ["manufacturer", p.manufacturer], ["model", p.model], ["parent", parent]]
       .filter(([, v]) => v);
     const card = h("div", { class: "card" }, h("h2", {}, this.t("manual_identity")),
       h("dl", {}, rows.map(([k, v]) => [h("dt", {}, this.t(k)), h("dd", {},
         k === "parent" && this._device(p.parent)
           ? h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); this._set({ selected: p.parent, editing: false, message: "" }); } }, v)
           : v)])));
+    return card;
+  }
+
+  // Wish actions, wish bought, hardware that appeared in Home Assistant
+  _renderManualActions(id, p) {
+    const wrap = h("div");
+    const status = p.status || "owned";
+    if (status === "wish" && p.invoices.length) {
+      wrap.append(h("div", { class: "card" }, h("div", {}, this.t("wish_invoice")),
+        h("button", { class: "btn", onclick: () => this._saveManual(id, { status: "owned" }) }, this.t("bought"))));
+    }
+    const row = h("div", { class: "row", style: "margin-bottom:12px" });
+    if (status === "wish") {
+      row.append(h("button", { class: "btn", onclick: async () => {
+        if (await this._saveManual(id, { status: "owned" })) this._set({ editing: true });
+      } }, this.t("bought")),
+      h("button", { class: "btn flat", onclick: () => this._saveManual(id, { status: "abandoned" }) }, this.t("abandon")));
+    } else if (status === "abandoned") {
+      row.append(h("button", { class: "btn flat", onclick: () => this._saveManual(id, { status: "wish" }) }, this.t("revive")));
+    }
+    if (row.childNodes.length) wrap.append(row);
+    if (status !== "abandoned") wrap.append(this._renderAdopt(id, p));
+    return wrap;
+  }
+
+  _renderAdopt(id, p) {
+    const norm = (v) => (v || "").trim().toLowerCase();
+    const free = this._data.devices.filter((d) => !this._data.passports[d.id]);
+    const matches = p.model ? free.filter((d) => norm(d.manufacturer) === norm(p.manufacturer)
+      && [norm(d.model), norm(d.model_id)].includes(norm(p.model))) : [];
+    const adopt = async (deviceId) => {
+      const result = await this._ws({ type: "device_passport/adopt", manual_id: id, device_id: deviceId }, this.t("saved"));
+      if (result) this._set({ view: "devices", selected: result.device_id, editing: false });
+    };
+    const card = h("div", { class: "card" });
+    for (const device of matches) {
+      card.append(h("div", { class: "row", style: "justify-content:space-between" },
+        h("strong", {}, this.t("appeared", { n: device.name })),
+        h("button", { class: "btn", onclick: () => adopt(device.id) }, this.t("adopt"))));
+    }
+    const select = h("select", {}, h("option", { value: "" }, this.t("adopt_pick")),
+      free.filter((d) => !d.hidden).map((d) => h("option", { value: d.id }, [d.name, d.manufacturer, d.area].filter(Boolean).join(" · "))));
+    card.append(h("label", {}, this.t("adopt_title")),
+      h("div", { class: "row" }, select, h("button", { class: "btn flat", onclick: () => select.value && adopt(select.value) }, this.t("adopt"))));
     return card;
   }
   _renderDisplay(device) {
@@ -675,11 +820,7 @@ class DevicePassportPanel extends HTMLElement {
       tech.append(h("div", { class: "muted" }, this.t("suggested"), " ",
         device.suggested_communication.map((c) => this.t(`c_${c}`)).join(", ")));
     } else tech.append(h("div", { class: "muted" }, this.t("none")));
-    tech.append(h("h2", { style: "margin-top:12px" }, this.t("local_control")));
-    tech.append(p.local_control
-      ? h("span", { class: `badge ${p.local_control === "cloud_only" ? "alert" : "ok"}` }, this.t(`lc_${p.local_control}`))
-      : h("div", { class: "muted" }, this.t("lc_")));
-    wrap.append(tech);
+    wrap.append(tech, this._renderResilience(id, device, p, manual));
 
     const links = h("div", { class: "card" }, h("h2", {}, this.t("manufacturer_links")));
     if (!p.manufacturer_links.length) links.append(h("div", { class: "muted" }, this.t("none")));
@@ -689,7 +830,20 @@ class DevicePassportPanel extends HTMLElement {
     links.append(h("h2", { style: "margin-top:12px" }, this.t("merchant_links")), this._merchantTable(p, currency));
     wrap.append(links);
 
-    if (!manual && device) wrap.append(this._renderAccessories(id));
+    if (!manual && device) {
+      const by = Object.entries(this._data.passports)
+        .filter(([key, other]) => this._isManual(key) && (other.status || "owned") !== "abandoned" && (other.replaces || []).includes(id));
+      if (by.length) {
+        wrap.append(h("div", { class: "card" }, by.map(([key, other]) => h("div", {},
+          h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); this._set({ view: other.status === "wish" ? "wishes" : "devices", selected: key, editing: false, message: "" }); } },
+            this.t("replaced_by", { n: other.name }))))));
+      }
+      wrap.append(this._renderAccessories(id));
+    }
+    if (p.replaces?.length) {
+      wrap.append(h("div", { class: "card" }, h("h2", {}, this.t("replaces")),
+        p.replaces.map((r) => h("div", {}, h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); this._set({ view: "devices", selected: r, editing: false, message: "" }); } }, this._deviceName(r))))));
+    }
     wrap.append(this._renderPassportInvoices(id, device, p, manual));
     if (p.notes) wrap.append(h("div", { class: "card" }, h("h2", {}, this.t("notes")), h("div", { style: "white-space:pre-wrap" }, p.notes)));
 
@@ -704,6 +858,56 @@ class DevicePassportPanel extends HTMLElement {
     }
     wrap.append(actions);
     return wrap;
+  }
+
+  _renderResilience(id, device, p, manual) {
+    const card = h("div", { class: "card" }, h("h2", {}, this.t("resilience")));
+    if (manual && (p.status || "owned") === "wish" && Array.isArray(p.if_ha_down) && !p.if_ha_down.length) {
+      card.append(h("div", { class: "badge alert" }, this.t("wish_ha_only")));
+    }
+    const info = this._data.resilience?.[id];
+    const ecosystems = info ? info.ecosystems : (p.ecosystems || []).map((e) => ({ ...e, origin: "manual" }));
+    const dl = h("dl");
+    dl.append(h("dt", {}, this.t("ecosystems")), h("dd", {}, ecosystems.length
+      ? ecosystems.map((e) => h("span", { class: "badge ok" }, this.t(`eco_${e.id}`),
+        e.scope === "inherited" ? ` — ${this.t("inherited_from", { n: this._deviceName(e.origin) })}` : e.scope === "bridge" ? ` — ${this.t("scope_bridge")}` : ""))
+      : h("span", { class: "muted" }, this.t("none"))));
+    if (p.ecosystem_checked) dl.append(h("dt", {}, this.t("eco_checked")), h("dd", {}, this._fmtDate(p.ecosystem_checked)));
+    const oiClass = { works: "ok", lost: "alert", degraded: "strong" }[p.offline_internet] || "";
+    dl.append(h("dt", {}, this.t("offline_internet")), h("dd", {},
+      p.offline_internet ? h("span", { class: `badge ${oiClass}` }, this.t(`oi_${p.offline_internet}`)) : h("span", { class: "muted" }, this.t("to_check")),
+      p.reflash_possible ? h("span", { class: "badge" }, this.t("reflash")) : ""));
+    const access = (value, prefix) => {
+      if (value === null || value === undefined) return h("span", { class: "muted" }, this.t("to_check"));
+      if (!value.length) return h("span", { class: "badge alert" }, prefix === "ha" ? this.t("ha_only") : this.t("no_access"));
+      return value.map((a) => h("span", { class: "badge ok" }, this.t(`acc_${a}`)));
+    };
+    dl.append(h("dt", {}, this.t("if_ha_down")), h("dd", {}, access(p.if_ha_down, "ha")),
+      h("dt", {}, this.t("if_lan_down")), h("dd", {}, access(p.if_lan_down, "lan")));
+    card.append(dl);
+    return card;
+  }
+
+  // Access lists: null = not filled in, [] = nothing left, [..] = what remains
+  _accessEditor(p, key, values) {
+    const box = h("div", { class: "checks" });
+    const draw = () => {
+      box.textContent = "";
+      const current = p[key];
+      box.append(...values.map((a) => h("label", {}, h("input", { type: "checkbox",
+        checked: Array.isArray(current) && current.includes(a),
+        onchange: (ev) => {
+          const list = Array.isArray(p[key]) ? p[key].filter((x) => x !== a) : [];
+          if (ev.target.checked) list.push(a);
+          p[key] = list.length ? list : null;
+          draw();
+        } }), this.t(`acc_${a}`))),
+      h("label", {}, h("input", { type: "checkbox", checked: Array.isArray(current) && !current.length,
+        onchange: (ev) => { p[key] = ev.target.checked ? [] : null; draw(); } }),
+        key === "if_ha_down" ? this.t("ha_only") : this.t("no_access")));
+    };
+    draw();
+    return box;
   }
 
   // Shop pages as a table: always a header row and at least one row ("-" when empty).
@@ -725,7 +929,7 @@ class DevicePassportPanel extends HTMLElement {
     const items = this._manualItems().filter((m) => m.parent === deviceId);
     if (!items.length) card.append(h("div", { class: "muted" }, this.t("no_accessory")));
     for (const item of items) card.append(this._deviceRow(item));
-    card.append(h("button", { class: "btn flat", onclick: () => this._set({ selected: "new", editing: true, newParent: deviceId, message: "" }) },
+    card.append(h("button", { class: "btn flat", onclick: () => this._set({ selected: "new", editing: true, newParent: deviceId, newStatus: "owned", message: "" }) },
       `+ ${this.t("add_accessory")}`));
     return card;
   }
@@ -775,17 +979,38 @@ class DevicePassportPanel extends HTMLElement {
 
     if (manual) {
       const parents = this._data.devices.filter((d) => !d.hidden || this._data.passports[d.id] || d.id === p.parent);
+      p.replaces = [...(p.replaces || [])];
+      const parentBox = h("div", { style: (p.status || "owned") === "owned" ? "" : "display:none" });
+      const chips = h("div");
+      const candidates = [...this._data.devices.filter((d) => !d.hidden || this._data.passports[d.id]),
+        ...this._manualItems(["owned"])].filter((d) => d.id !== id)
+        .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      const drawChips = () => {
+        chips.textContent = "";
+        p.replaces.forEach((r, index) => chips.append(h("span", { class: "badge" }, this._deviceName(r), " ",
+          h("a", { href: "#", onclick: (ev) => { ev.preventDefault(); p.replaces.splice(index, 1); drawChips(); } }, "✕"))));
+      };
+      drawChips();
       form.append(h("div", { class: "card" }, h("h2", {}, this.t("manual_identity")),
-        h("div", { class: "muted" }, this.t("manual_hint")),
+        h("div", { class: "muted" }, this.t((p.status || "owned") === "owned" ? "manual_hint" : "wish_hint")),
         h("div", { class: "grid2" },
           h("div", {}, h("label", {}, this.t("name")), input("name", "text", { required: true })),
-          h("div", {}, h("label", {}, this.t("parent")),
+          h("div", {}, h("label", {}, this.t("status")),
+            h("select", { onchange: (ev) => { p.status = ev.target.value; if (p.status !== "owned") p.parent = ""; parentBox.style.display = p.status === "owned" ? "" : "none"; } },
+              STATUSES.map((st) => h("option", { value: st, selected: (p.status || "owned") === st }, this.t(`st_${st}`))))),
+          h("div", {}, h("label", {}, this.t("manufacturer")), input("manufacturer")),
+          h("div", {}, h("label", {}, this.t("model")), input("model")),
+          h("div", {}, h("label", {}, this.t("replaces")), chips,
+            h("select", { onchange: (ev) => { if (ev.target.value && !p.replaces.includes(ev.target.value)) { p.replaces.push(ev.target.value); drawChips(); } ev.target.value = ""; } },
+              h("option", { value: "" }, this.t("add_replaced")),
+              candidates.map((d) => h("option", { value: d.id }, [d.name, d.manufacturer, d.area].filter(Boolean).join(" · "))))),
+          h("div", {}, parentBox),
+        )));
+      parentBox.append(h("label", {}, this.t("parent")),
             h("select", { onchange: (ev) => { p.parent = ev.target.value; } },
               h("option", { value: "", selected: !p.parent }, this.t("no_parent")),
               parents.map((d) => h("option", { value: d.id, selected: p.parent === d.id },
-                [d.name, d.manufacturer, d.area].filter(Boolean).join(" · "))))),
-          h("div", {}, h("label", {}, this.t("manufacturer")), input("manufacturer")),
-          h("div", {}, h("label", {}, this.t("model")), input("model")))));
+                [d.name, d.manufacturer, d.area].filter(Boolean).join(" · ")))));
     }
 
     const otherType = h("div", { style: p.product_type === "other" ? "" : "display:none" },
@@ -834,10 +1059,40 @@ class DevicePassportPanel extends HTMLElement {
         h("input", { type: "checkbox", checked: p.communication.includes(c), onchange: (ev) => {
           p.communication = ev.target.checked ? [...p.communication, c] : p.communication.filter((x) => x !== c);
         } }), this.t(`c_${c}`)))),
-      h("h2", { style: "margin-top:12px" }, this.t("local_control")),
-      h("select", { onchange: (ev) => { p.local_control = ev.target.value; } },
-        LOCAL.map((l) => h("option", { value: l, selected: p.local_control === l }, this.t(`lc_${l}`)))),
     ));
+
+    if (!passport && device?.suggested_offline_internet) p.offline_internet = device.suggested_offline_internet;
+    p.ecosystems = [...(p.ecosystems || [])];
+    const ecoRows = h("div");
+    const drawEco = () => {
+      ecoRows.textContent = "";
+      for (const eco of ECOSYSTEMS) {
+        const current = p.ecosystems.find((e) => e.id === eco);
+        ecoRows.append(h("div", { class: "row" },
+          h("label", { class: "checks" }, h("input", { type: "checkbox", checked: !!current, onchange: (ev) => {
+            p.ecosystems = p.ecosystems.filter((e) => e.id !== eco);
+            if (ev.target.checked) p.ecosystems.push({ id: eco, scope: "direct" });
+            drawEco();
+          } }), this.t(`eco_${eco}`)),
+          current ? h("select", { style: "width:auto", onchange: (ev) => { current.scope = ev.target.value; } },
+            ["direct", "bridge"].map((sc) => h("option", { value: sc, selected: current.scope === sc }, this.t(`scope_${sc}`)))) : ""));
+      }
+    };
+    drawEco();
+    form.append(h("div", { class: "card" }, h("h2", {}, this.t("resilience")),
+      h("label", {}, this.t("ecosystems")), ecoRows,
+      device?.via_device_id ? h("div", { class: "checks" }, h("label", {}, h("input", { type: "checkbox", checked: !!p.ecosystem_no_inherit,
+        onchange: (ev) => { p.ecosystem_no_inherit = ev.target.checked; } }), this.t("no_inherit"))) : "",
+      h("div", { class: "grid2" },
+        h("div", {}, h("label", {}, this.t("eco_checked")), input("ecosystem_checked", "date")),
+        h("div", {}, h("label", {}, this.t("offline_internet")),
+          h("select", { onchange: (ev) => { p.offline_internet = ev.target.value; } },
+            OFFLINE.map((o) => h("option", { value: o, selected: (p.offline_internet || "") === o }, this.t(`oi_${o}`)))),
+          device?.suggested_offline_internet ? h("div", { class: "muted" }, this.t("suggested_oi", { v: this.t(`oi_${device.suggested_offline_internet}`) })) : "")),
+      h("div", { class: "checks" }, h("label", {}, h("input", { type: "checkbox", checked: !!p.reflash_possible,
+        onchange: (ev) => { p.reflash_possible = ev.target.checked; } }), this.t("reflash"))),
+      h("label", {}, this.t("if_ha_down")), this._accessEditor(p, "if_ha_down", HA_ACCESS),
+      h("label", {}, this.t("if_lan_down")), this._accessEditor(p, "if_lan_down", LAN_ACCESS)));
 
     const field = (obj, key, type, placeholder) => h("input", { type, value: obj[key] ?? "", placeholder,
       oninput: (ev) => { obj[key] = ev.target.value; } });
@@ -940,7 +1195,7 @@ class DevicePassportPanel extends HTMLElement {
       h("div", { class: "muted" }, inv.linked.length
         ? this.t("linked_to", { names: inv.linked.map((d) => this._deviceName(d)).join(", ") })
         : this.t("not_linked")));
-    const devices = [...this._data.devices.filter((d) => !d.hidden || this._data.passports[d.id]), ...this._manualItems()]
+    const devices = [...this._data.devices.filter((d) => !d.hidden || this._data.passports[d.id]), ...this._manualItems(["owned", "wish"])]
       .filter((d) => !inv.linked.includes(d.id))
       .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     const select = h("select", {}, h("option", { value: "" }, this.t("choose_device")),

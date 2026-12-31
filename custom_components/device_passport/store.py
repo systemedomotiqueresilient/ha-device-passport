@@ -19,8 +19,15 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     COMMUNICATION_VALUES,
-    LOCAL_CONTROL_VALUES,
+    ECOSYSTEM_SCOPES,
+    ECOSYSTEMS,
+    HA_DOWN_ACCESS,
+    LAN_DOWN_ACCESS,
+    LEGACY_LOCAL_CONTROL,
     MANUAL_PREFIX,
+    MANUAL_STATUSES,
+    MAX_REPLACES,
+    OFFLINE_INTERNET_VALUES,
     PRODUCT_TYPES,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -156,8 +163,17 @@ def clean_passport(fields: dict[str, Any], manual: bool = False) -> dict[str, An
         "min_load_w": clean_number(fields.get("min_load_w")),
         "bypass_required": bool(fields.get("bypass_required")),
         "communication": communication,
-        "local_control": clean_choice(fields.get("local_control") or "", LOCAL_CONTROL_VALUES),
+        "ecosystems": _clean_ecosystems(fields.get("ecosystems")),
+        "ecosystem_no_inherit": bool(fields.get("ecosystem_no_inherit")),
+        "ecosystem_checked": clean_date(fields.get("ecosystem_checked")),
+        "offline_internet": clean_choice(
+            fields.get("offline_internet") or "", OFFLINE_INTERNET_VALUES
+        ),
+        "reflash_possible": bool(fields.get("reflash_possible")),
+        "if_ha_down": _clean_access(fields.get("if_ha_down"), HA_DOWN_ACCESS),
+        "if_lan_down": _clean_access(fields.get("if_lan_down"), LAN_DOWN_ACCESS),
         "notes": clean_text(fields.get("notes"), MAX_NOTES),
+        "replaces": _clean_ids(fields.get("replaces")),
     }
     if manual:
         name = clean_text(fields.get("name"))
@@ -170,9 +186,44 @@ def clean_passport(fields: dict[str, Any], manual: bool = False) -> dict[str, An
                 "manufacturer": clean_text(fields.get("manufacturer")),
                 "model": clean_text(fields.get("model")),
                 "parent": clean_text(fields.get("parent"), 64),
+                "status": clean_choice(fields.get("status") or "owned", MANUAL_STATUSES),
             }
         )
+        if cleaned["status"] != "owned":
+            cleaned["parent"] = ""  # a wish is not an accessory yet
     return cleaned
+
+
+def _clean_ecosystems(raw: Any) -> list[dict[str, str]]:
+    """Ecosystems a device is exposed to by itself (HomeKit through its bridge…)."""
+    result: list[dict[str, str]] = []
+    for item in raw or []:
+        ecosystem = clean_choice(item.get("id"), ECOSYSTEMS)
+        scope = clean_choice(item.get("scope") or "direct", ECOSYSTEM_SCOPES)
+        if all(existing["id"] != ecosystem for existing in result):
+            result.append({"id": ecosystem, "scope": scope})
+    return result
+
+
+def _clean_access(raw: Any, allowed: tuple[str, ...]) -> list[str] | None:
+    """None = not filled in; [] = filled in, nothing left (Home Assistant only)."""
+    if raw is None:
+        return None
+    result: list[str] = []
+    for item in raw:
+        value = clean_choice(item, allowed)
+        if value not in result:
+            result.append(value)
+    return result
+
+
+def _clean_ids(raw: Any) -> list[str]:
+    ids: list[str] = []
+    for item in (raw or [])[:MAX_REPLACES]:
+        value = clean_text(item, 64)
+        if value and value not in ids:
+            ids.append(value)
+    return ids
 
 
 def normalize_passport(passport: dict[str, Any]) -> dict[str, Any]:
@@ -189,6 +240,11 @@ def normalize_passport(passport: dict[str, Any]) -> dict[str, Any]:
             ],
         ]
     result.pop("manufacturer_url", None)
+    # 0.1/0.2 "local control" becomes "without Internet"
+    legacy = result.pop("local_control", "")
+    if legacy and not passport.get("offline_internet"):
+        result["offline_internet"] = LEGACY_LOCAL_CONTROL[legacy]
+        result["reflash_possible"] = legacy == "after_flash"
     result["merchant_links"] = [
         {"variant": "", **link} for link in result.get("merchant_links") or []
     ]
@@ -279,6 +335,30 @@ class PassportStore:
         passport.update(cleaned)
         passport["snapshot"] = _manual_snapshot(cleaned)
         passport["updated_at"] = dt_util.utcnow().isoformat()
+        self.schedule_save()
+        return passport
+
+    def adopt(self, manual_id: str, device_id: str, snapshot: dict[str, Any]) -> dict[str, Any]:
+        """Turn a manual passport (owned hardware or wish) into the passport of a HA device.
+
+        Used when the device it describes appears in Home Assistant. Purchase, links,
+        notes and invoices move; the hand-entered identity is replaced by the device's.
+        """
+        if manual_id not in self.passports or not is_manual(manual_id):
+            raise PassportError("passport_not_found")
+        if device_id in self.passports:
+            raise PassportError("target_has_passport")
+        passport = self.passports.pop(manual_id)
+        for key in ("manual", "name", "manufacturer", "model", "parent", "status"):
+            passport.pop(key, None)
+        passport["snapshot"] = snapshot
+        passport["updated_at"] = dt_util.utcnow().isoformat()
+        self.passports[device_id] = passport
+        for other in self.passports.values():
+            if manual_id in other.get("replaces", []):
+                other["replaces"] = [
+                    device_id if item == manual_id else item for item in other["replaces"]
+                ]
         self.schedule_save()
         return passport
 

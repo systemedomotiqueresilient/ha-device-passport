@@ -2,8 +2,8 @@
 
 rules:
   action-setup:
-    status: exempt
-    comment: No service action is registered.
+    status: done
+    comment: get_resilience is registered in async_setup.
   appropriate-polling: done
   brands: done
   common-modules: done
@@ -11,8 +11,8 @@ rules:
   config-flow-test-coverage: done
   dependency-transparency: done
   docs-actions:
-    status: exempt
-    comment: No service action is registered.
+    status: done
+    comment: README, section "Resilience" / "Résilience".
   docs-conditions:
     status: exempt
     comment: Device Passport provides no conditions.
@@ -36,8 +36,8 @@ rules:
   test-before-setup: done
   unique-config-entry: done
   action-exceptions:
-    status: exempt
-    comment: No service action is registered.
+    status: done
+    comment: ServiceValidationError with a translation key when the integration is not loaded.
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done

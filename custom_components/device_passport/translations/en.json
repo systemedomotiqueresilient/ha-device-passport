@@ -55,6 +55,29 @@
   "exceptions": {
     "storage_unavailable": {
       "message": "The invoice folder {path} is not available ({error}). Home Assistant will retry."
+    },
+    "not_loaded": {
+      "message": "Device Passport is not loaded."
+    }
+  },
+  "services": {
+    "get_resilience": {
+      "name": "Get resilience",
+      "description": "Lists the devices with a passport and what still works for each one during an outage (Internet, Home Assistant or local network). Device Passport only returns what you entered; it does not check anything itself.",
+      "fields": {
+        "outage": {
+          "name": "Outage",
+          "description": "The failure to look at: internet, ha (Home Assistant down) or lan (local network down)."
+        },
+        "area": {
+          "name": "Area",
+          "description": "Only the devices of this area (area id or name)."
+        },
+        "ecosystem": {
+          "name": "Ecosystem",
+          "description": "Only the devices exposed to this ecosystem (homekit, matter_apple, matter_google, google_home, alexa, smartthings, other)."
+        }
+      }
     }
   }
 }

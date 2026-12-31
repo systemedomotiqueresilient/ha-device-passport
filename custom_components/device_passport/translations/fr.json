@@ -55,6 +55,29 @@
   "exceptions": {
     "storage_unavailable": {
       "message": "Le dossier des factures {path} n'est pas disponible ({error}). Home Assistant réessaiera."
+    },
+    "not_loaded": {
+      "message": "Device Passport n'est pas chargé."
+    }
+  },
+  "services": {
+    "get_resilience": {
+      "name": "Obtenir la résilience",
+      "description": "Liste les appareils qui ont une fiche et ce qui fonctionne encore pour chacun pendant une panne (Internet, Home Assistant ou réseau local). Device Passport ne renvoie que ce que vous avez saisi ; il ne vérifie rien lui-même.",
+      "fields": {
+        "outage": {
+          "name": "Panne",
+          "description": "La panne à considérer : internet, ha (Home Assistant arrêté) ou lan (réseau local en panne)."
+        },
+        "area": {
+          "name": "Pièce",
+          "description": "Seulement les appareils de cette pièce (identifiant ou nom)."
+        },
+        "ecosystem": {
+          "name": "Écosystème",
+          "description": "Seulement les appareils exposés à cet écosystème (homekit, matter_apple, matter_google, google_home, alexa, smartthings, other)."
+        }
+      }
     }
   }
 }

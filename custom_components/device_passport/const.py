@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "device_passport"
-VERSION: Final = "0.2.0"
+VERSION: Final = "0.3.0"
 
 # Options
 CONF_STORAGE_PATH: Final = "storage_path"
@@ -56,7 +56,34 @@ ISSUE_TO_CLASSIFY: Final = "invoices_to_classify"
 
 # Passport field values
 WIRING_VALUES: Final = ("", "neutral_required", "no_neutral", "both")
-LOCAL_CONTROL_VALUES: Final = ("", "local", "cloud_only", "after_flash")
+# 0.1/0.2 "local control" values, converted to OFFLINE_INTERNET when loaded
+LEGACY_LOCAL_CONTROL: Final = {"local": "works", "cloud_only": "lost", "after_flash": "lost"}
+
+# Resilience (0.3.0): what still works when something fails
+ECOSYSTEMS: Final = (
+    "homekit",
+    "matter_apple",
+    "matter_google",
+    "google_home",
+    "alexa",
+    "smartthings",
+    "other",
+)
+ECOSYSTEM_SCOPES: Final = ("bridge", "direct")
+OFFLINE_INTERNET_VALUES: Final = ("", "works", "degraded", "lost", "unknown")
+# Ways to use a device when Home Assistant is down
+HA_DOWN_ACCESS: Final = (
+    "apple_home",
+    "google_home",
+    "voice",
+    "manufacturer_app",
+    "physical",
+    "other",
+)
+# Ways to use a device when the local network is down
+LAN_DOWN_ACCESS: Final = ("physical", "direct_remote", "other")
+OUTAGES: Final = ("internet", "ha", "lan")
+SERVICE_GET_RESILIENCE: Final = "get_resilience"
 COMMUNICATION_VALUES: Final = (
     "ethernet",
     "knx",
@@ -89,6 +116,10 @@ PRODUCT_TYPES: Final = (
     "power",
     "other",
 )
+
+# Status of a manual passport: owned hardware, wish (future purchase), abandoned wish
+MANUAL_STATUSES: Final = ("owned", "wish", "abandoned")
+MAX_REPLACES: Final = 10
 
 # Passports of hardware Home Assistant does not know (keys of the store)
 MANUAL_PREFIX: Final = "manual_"

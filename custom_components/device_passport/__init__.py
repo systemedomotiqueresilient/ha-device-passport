@@ -38,6 +38,7 @@ from .const import (
 )
 from .http import InvoiceView, UploadView
 from .invoices import InvoiceLibrary
+from .resilience import async_register_services
 from .runtime import DevicePassportConfigEntry, DevicePassportData, update_classify_issue
 from .store import PassportStore
 
@@ -49,6 +50,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register what lives for the whole HA session (once)."""
     websocket_api.async_register(hass)
+    async_register_services(hass)
     hass.http.register_view(UploadView())
     hass.http.register_view(InvoiceView())
     await hass.http.async_register_static_paths(

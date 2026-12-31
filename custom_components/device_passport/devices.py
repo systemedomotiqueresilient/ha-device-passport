@@ -72,20 +72,47 @@ def integration_types(hass: HomeAssistant, domains: list[str]) -> dict[str, str 
     return {domain: info[1] for domain, info in _manifests(hass, domains).items()}
 
 
+def suggest_offline_internet(iot_classes: list[str | None]) -> str:
+    """Prefill "without Internet" from the iot_class of the device's integrations.
+
+    The iot_class is declared for a whole integration, not for one device: this is
+    only a suggestion, always editable.
+    """
+    known = [value for value in iot_classes if value]
+    if not known:
+        return ""
+    if all(value.startswith("local") for value in known):
+        return "works"
+    if all(value.startswith("cloud") for value in known):
+        return "lost"
+    return "unknown"
+
+
 def integration_names(hass: HomeAssistant, domains: list[str]) -> dict[str, str]:
     """Display name of each domain from its manifest ("Shelly" for shelly)."""
     return {domain: info[0] for domain, info in _manifests(hass, domains).items()}
 
 
-def _manifests(hass: HomeAssistant, domains: list[str]) -> dict[str, tuple[str, str | None]]:
-    result: dict[str, tuple[str, str | None]] = {}
+def integration_iot_classes(hass: HomeAssistant, domains: list[str]) -> list[str | None]:
+    """iot_class of each domain (local_polling, cloud_push…), None if unknown."""
+    return [info[2] for info in _manifests(hass, domains).values()]
+
+
+def _manifests(
+    hass: HomeAssistant, domains: list[str]
+) -> dict[str, tuple[str, str | None, str | None]]:
+    result: dict[str, tuple[str, str | None, str | None]] = {}
     for domain in domains:
         try:
             integration = async_get_loaded_integration(hass, domain)
-            result[domain] = (integration.name or domain, integration.integration_type)
+            result[domain] = (
+                integration.name or domain,
+                integration.integration_type,
+                integration.iot_class,
+            )
         except Exception:
             # An unknown domain must not break the list.
-            result[domain] = (domain, None)
+            result[domain] = (domain, None, None)
     return result
 
 
@@ -156,6 +183,11 @@ def list_devices(
                 entity_domains.get(device.id, set()), device.id in hubs
             ),
             "suggested_communication": suggest_communication(device, domains),
+            "suggested_offline_internet": suggest_offline_internet(
+                integration_iot_classes(hass, domains)
+            ),
+            "via_device_id": device.via_device_id or "",
+            "area_id": device.area_id or "",
             "disabled": device.disabled_by is not None,
         }
         item["hidden"], item["hidden_reason"] = visibility(item, device.id in passports, settings)

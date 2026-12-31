@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+### Added
+
+- Wishes: a "Wishes" tab for products you are thinking of buying, with manufacturer and shop pages, variants and prices, and a status (wish, owned, abandoned). "I bought it" turns a wish into owned hardware; a wish with an invoice offers to do it.
+- A wish (or any passport) can name the devices it replaces; the replaced device shows the planned replacement.
+- Moving a manual passport or a wish to a Home Assistant device once it appears there (purchase, links, notes and invoices move); a device with the same manufacturer and model is proposed automatically.
+- Resilience: ecosystems a device is exposed to (Apple Home, Matter Apple or Google, Google Home, Alexa, SmartThings, other), directly or as a bridge whose devices inherit, with an exception per device and a "last checked" date.
+- What still works without Internet, if Home Assistant is down and if the local network is down; "without Internet" is suggested from the integration's iot_class.
+- Filters "Home Assistant only" (no other channel) and "Resilience to check"; a wish that would have no other channel than Home Assistant shows a warning.
+- Action `device_passport.get_resilience` (with response): devices and their status for an outage, filtered by area and ecosystem, for automations.
+
+### Changed
+
+- "Local control" is replaced by "Without Internet": passports are converted when loaded (local → works, cloud only → lost, after reflashing → lost with "local control possible after reflashing").
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
@@ -53,7 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Quality scale (54 rules, silver) checked by ha-sdr's iqs_check.py 1.1.0; manifest checked by check_manifest.py; coverage ≥ 95 %.
 - README: Marketplace (HA 2026.11+) and HACS installation, hidden in the Marketplace view.
 
-[Unreleased]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/systemedomotiqueresilient/ha-device-passport/releases/tag/v0.1.0

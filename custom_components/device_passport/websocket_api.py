@@ -10,6 +10,7 @@ import voluptuous as vol
 
 from .const import DOMAIN, VERSION
 from .devices import get_device, list_devices, snapshot
+from .resilience import resilience_map
 from .runtime import DevicePassportData, get_runtime, update_classify_issue
 from .store import PassportError, is_manual
 
@@ -30,6 +31,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_reattach,
         ws_visibility,
         ws_manual_create,
+        ws_adopt,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -66,6 +68,7 @@ def _payload(hass: HomeAssistant, data: DevicePassportData) -> dict[str, Any]:
     invoices.sort(key=lambda item: item["added_at"], reverse=True)
     return {
         "version": VERSION,
+        "resilience": resilience_map(hass),
         "devices": devices,
         "passports": data.store.passports,
         "orphans": data.store.orphans(known),
@@ -113,6 +116,8 @@ def ws_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
             connection.send_result(msg["id"], passport)
             return
         if (device := _device_or_error(hass, connection, msg, msg["device_id"])) is None:
+            return
+        if not _replaces_ok(hass, connection, msg, msg["passport"]):
             return
         passport = data.store.save_passport(device.id, msg["passport"], snapshot(device))
     except PassportError as err:
@@ -267,6 +272,21 @@ def _parent_ok(
     if parent and get_device(hass, parent) is None:
         connection.send_error(msg["id"], "parent_not_found", "parent_not_found")
         return False
+    return _replaces_ok(hass, connection, msg, fields)
+
+
+def _replaces_ok(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    fields: dict[str, Any],
+) -> bool:
+    """What a passport replaces must be a Home Assistant device or another passport."""
+    passports = get_runtime(hass).store.passports  # callers checked the runtime
+    for item in fields.get("replaces") or []:
+        if get_device(hass, item) is None and item not in passports:
+            connection.send_error(msg["id"], "replaces_not_found", "replaces_not_found")
+            return False
     return True
 
 
@@ -287,3 +307,27 @@ def ws_manual_create(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
         connection.send_error(msg["id"], str(err.args[0]), str(err.args[0]))
         return
     connection.send_result(msg["id"], {"id": passport_id})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/adopt",
+        vol.Required("manual_id"): str,
+        vol.Required("device_id"): str,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_adopt(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The device a manual passport or a wish describes is now in Home Assistant."""
+    if (data := _runtime(connection, msg, hass)) is None:
+        return
+    if (device := _device_or_error(hass, connection, msg, msg["device_id"])) is None:
+        return
+    try:
+        data.store.adopt(msg["manual_id"], device.id, snapshot(device))
+    except PassportError as err:
+        connection.send_error(msg["id"], str(err.args[0]), str(err.args[0]))
+        return
+    update_classify_issue(hass, data)
+    connection.send_result(msg["id"], {"device_id": device.id})

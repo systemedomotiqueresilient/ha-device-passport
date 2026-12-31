@@ -16,6 +16,7 @@ Device Passport garde ce que Home Assistant ne garde pas : où et quand un appar
 - Une fiche par appareil de Home Assistant, et des fiches pour le matériel qu'il ne voit pas (injecteur PoE, alimentation…), rattachées à leur appareil.
 - Des factures stockées une seule fois (SHA-256), déposées dans un dossier ou envoyées depuis le panneau, rattachées à plusieurs appareils.
 - Des filtres automatiques qui masquent ce que vous n'avez jamais acheté (sondes réseau, services, appareils virtuels).
+- Des envies pour les achats futurs, et ce qui fonctionne encore sans Internet, sans Home Assistant ou sans réseau local.
 
 **Statut :** Au catalogue du Marketplace de Home Assistant.
 
@@ -55,12 +56,13 @@ Ouvrir **Device Passport** dans la barre latérale (administrateurs seulement).
 
 ### Appareils
 
-Chercher, filtrer (avec ou sans fiche, hors Home Assistant, orphelines), ouvrir un appareil, *Modifier*, *Enregistrer*. Une fiche contient :
+Chercher, filtrer (avec ou sans fiche, hors Home Assistant, Home Assistant seul canal, résilience à vérifier, orphelines), ouvrir un appareil, *Modifier*, *Enregistrer*. Une fiche contient :
 
 - **Type de produit** (pont, ampoule, prise, interrupteur, bouton, module volet, capteur, chauffage…), suggéré d'après les entités de l'appareil.
 - **Achat** : date, magasin ou site (une adresse comme `boutique.example` devient un lien), prix avec sa monnaie (celle de Home Assistant par défaut), fin de garantie avec un raccourci « +2 ans » et les jours restants, numéro de série.
 - **Câblage** : *Neutre obligatoire*, *Sans neutre* ou *Avec ou sans neutre*, charge minimale, bypass requis.
-- **Communication** (Zigbee, Z-Wave, Wi-Fi, Bluetooth, Thread, Matter, KNX, Ethernet…), suggérée d'après l'intégration de l'appareil, et **contrôle local**.
+- **Communication** (Zigbee, Z-Wave, Wi-Fi, Bluetooth, Thread, Matter, KNX, Ethernet…), suggérée d'après l'intégration de l'appareil.
+- **Résilience** (voir plus bas).
 - **Liens** : plusieurs pages du fabricant et plusieurs pages marchandes, chacune avec une variante (couleur, taille…) ; les pages marchandes s'affichent en tableau.
 - **Factures** et notes.
 
@@ -69,6 +71,37 @@ Les dates et les heures suivent votre profil Home Assistant (langue, format de d
 ### Matériel hors Home Assistant
 
 *Matériel hors Home Assistant* crée une fiche pour un appareil que Home Assistant ne connaît pas, comme l'injecteur PoE d'un coordinateur Zigbee. Elle peut être rattachée à un appareil de Home Assistant : celui-ci la liste dans ses **Accessoires**, et *Ajouter un accessoire* en crée une directement depuis la page de l'appareil. Un seul niveau : un accessoire n'a pas d'accessoires. Les consommables comme les câbles n'ont pas besoin de fiche ; leur facture peut aller sur la fiche de l'appareil.
+
+### Envies
+
+L'onglet **Envies** garde les produits que vous pensez acheter : pages du fabricant et pages marchandes avec leurs variantes et leurs prix, notes, et les appareils que le produit remplacerait (l'appareil remplacé affiche alors « Remplacement prévu »). Une envie est *Envie*, *Possédé* ou *Abandonnée* :
+
+- *Je l'ai acheté* fait passer l'envie en matériel possédé ; quand une facture est rattachée à une envie, la fiche le propose.
+- Quand le produit apparaît dans Home Assistant, sa fiche est déplacée vers l'appareil (achat, liens, notes, factures). Un appareil de même fabricant et de même modèle est proposé automatiquement ; tout autre appareil peut être choisi.
+
+### Résilience
+
+Pour chaque appareil, la carte **Résilience** note ce qui fonctionne encore quand quelque chose tombe en panne. Device Passport ne garde que ce que vous saisissez : il ne surveille pas Internet, n'interroge jamais les appareils et n'est pas un dispositif d'alarme.
+
+- **Écosystèmes** : Maison d'Apple (HomeKit), Matter (Apple ou Google), Google Home, Alexa, SmartThings, autre ; *direct*, ou *en tant que pont* : les appareils derrière un pont héritent de ses écosystèmes, sauf si un appareil est marqué comme non exposé par son pont. Une date de dernière vérification peut être notée.
+- **Sans Internet** : fonctionne, dégradé, perdu ou inconnu ; suggéré d'après l'`iot_class` de l'intégration, toujours modifiable. *Contrôle local possible après reflashage* peut être coché.
+- **Si Home Assistant tombe** et **si le réseau local tombe** : les accès qui restent (Maison d'Apple, Google Home, assistant vocal, app du fabricant en local, commande physique ou liaison Zigbee directe, télécommande appairée au même pont…), ou *plus rien*. Laissé vide, l'appareil compte comme *à vérifier*, jamais comme un point faible.
+
+Les filtres *Home Assistant seul canal* et *Résilience à vérifier* listent les points faibles et ce qui reste à renseigner. Une envie qui n'aurait que Home Assistant comme canal affiche un avertissement.
+
+#### Action `device_passport.get_resilience`
+
+Renvoie les appareils qui ont une fiche et leur état pour une panne (`internet`, `ha` ou `lan`), éventuellement pour une pièce ou un écosystème : `works`, `degraded`, `lost`, `unknown` ou `to_check`, avec les accès qui restent et les écosystèmes.
+
+```yaml
+action: device_passport.get_resilience
+data:
+  outage: internet
+  area: cuisine
+response_variable: resilience
+```
+
+Une automatisation peut par exemple l'appeler quand deux cibles Ping sur Internet sont injoignables depuis trois minutes, puis envoyer une notification locale avec les appareils qui fonctionnent encore. Device Passport ne l'envoie pas lui-même.
 
 ### Factures
 
