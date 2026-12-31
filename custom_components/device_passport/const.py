@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "device_passport"
-VERSION: Final = "0.3.0"
+VERSION: Final = "0.3.1"
 
 # Options
 CONF_STORAGE_PATH: Final = "storage_path"

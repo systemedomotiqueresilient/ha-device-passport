@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Fixed
+
+- Resilience card of the passport form: the ecosystem checkboxes were shown above their label; they are now aligned in a grid like the communication ones, with the "direct / as a bridge" choice under a ticked ecosystem.
+- "Show abandoned wishes" checkbox aligned with its label.
+
+### Changed
+
+- The resilience card explains itself: an introduction, a short explanation under ecosystems, "without Internet" (meaning of each value), "if Home Assistant is down" and "if the local network is down" (nothing ticked = to check), and "last checked"; the passport page offers the same explanations under "What do these answers mean?".
+
 ## [0.3.0] - 2026-12-31
 
 ### Added
@@ -69,7 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Quality scale (54 rules, silver) checked by ha-sdr's iqs_check.py 1.1.0; manifest checked by check_manifest.py; coverage ≥ 95 %.
 - README: Marketplace (HA 2026.11+) and HACS installation, hidden in the Marketplace view.
 
-[Unreleased]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/systemedomotiqueresilient/ha-device-passport/compare/v0.1.0...v0.1.1

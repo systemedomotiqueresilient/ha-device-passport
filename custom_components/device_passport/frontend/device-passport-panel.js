@@ -95,6 +95,12 @@ const I18N = {
     f_ha_only: "Home Assistant only (no other channel)", f_to_check: "Resilience to check",
     wish_ha_only: "Warning: this product would have no other channel than Home Assistant.",
     suggested_oi: "Suggested from the integration: {v}",
+    legend: "What do these answers mean?",
+    res_intro: "What still works when something fails. Device Passport tests nothing: it keeps what you have checked.",
+    eco_hint: "Where you can still control this device without Home Assistant (Apple Home app, Google Home…). As a bridge: the devices linked to this bridge in Home Assistant inherit it.",
+    oi_hint: "If the box loses Internet. Works: nothing changes. Degraded: it works, but some functions are missing. Lost: it can no longer be controlled. Unknown: not tested yet.",
+    access_hint: "Tick everything that still lets you use the device. Nothing ticked: to check. \"{none}\": you have checked, and nothing is left.",
+    checked_hint: "Date on which you tested these answers.",
   },
   fr: {
     title: "Device Passport", devices: "Appareils", invoices: "Factures",
@@ -187,6 +193,12 @@ const I18N = {
     f_ha_only: "Home Assistant seul canal", f_to_check: "Résilience à vérifier",
     wish_ha_only: "Attention : ce produit n'aurait que Home Assistant comme canal.",
     suggested_oi: "Suggéré d'après l'intégration : {v}",
+    legend: "Que veulent dire ces réponses ?",
+    res_intro: "Ce qui marche encore en cas de panne. Device Passport ne teste rien : il garde ce que vous avez vérifié.",
+    eco_hint: "Par où vous pouvez encore piloter cet appareil sans Home Assistant (app Maison, Google Home…). En tant que pont : les appareils reliés à ce pont dans Home Assistant en héritent.",
+    oi_hint: "Si la box perd Internet. Fonctionne : rien ne change. Dégradé : il marche, mais certaines fonctions manquent. Perdu : il n'est plus pilotable. Inconnu : pas encore testé.",
+    access_hint: "Cochez tout ce qui permet encore d'utiliser l'appareil. Rien de coché : à vérifier. « {none} » : vous avez vérifié, et il ne reste rien.",
+    checked_hint: "Date à laquelle vous avez testé ces réponses.",
   },
 };
 
@@ -277,6 +289,12 @@ button.btn.danger { border-color:var(--error-color, #db4437); background:none; c
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
 .checks { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:2px 12px; }
 .checks label { display:flex; gap:6px; align-items:center; color:var(--primary-text-color); margin:4px 0; }
+.checks select.scope { width:auto; margin:0 0 6px 26px; font-size:13px; }
+label.inline { display:flex; gap:6px; align-items:center; color:var(--primary-text-color); }
+h3 { font-size:15px; font-weight:500; margin:14px 0 2px; }
+.hint { font-size:13px; margin:2px 0 6px; }
+details.legend { margin-top:8px; }
+details.legend summary { cursor:pointer; color:var(--primary-color); font-size:14px; }
 .drop { border:2px dashed var(--divider-color); border-radius:10px; padding:18px; text-align:center; }
 .drop.over { border-color:var(--primary-color); }
 a { color:var(--primary-color); }
@@ -524,7 +542,7 @@ class DevicePassportPanel extends HTMLElement {
       h("div", { class: "row", style: "margin-top:8px" },
         h("button", { class: "btn", onclick: () => this._set({ selected: "new", editing: true, newParent: "", newStatus: "wish", message: "" }) },
           `+ ${this.t("new_wish")}`),
-        h("label", { class: "checks" }, h("input", { type: "checkbox", checked: !!this._state.showAbandoned,
+        h("label", { class: "inline" }, h("input", { type: "checkbox", checked: !!this._state.showAbandoned,
           onchange: (ev) => this._set({ showAbandoned: ev.target.checked }) }), this.t("show_abandoned")))));
     const items = this._manualItems(this._state.showAbandoned ? ["wish", "abandoned"] : ["wish"])
       .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
@@ -861,7 +879,8 @@ class DevicePassportPanel extends HTMLElement {
   }
 
   _renderResilience(id, device, p, manual) {
-    const card = h("div", { class: "card" }, h("h2", {}, this.t("resilience")));
+    const card = h("div", { class: "card" }, h("h2", {}, this.t("resilience")),
+      h("div", { class: "muted hint" }, this.t("res_intro")));
     if (manual && (p.status || "owned") === "wish" && Array.isArray(p.if_ha_down) && !p.if_ha_down.length) {
       card.append(h("div", { class: "badge alert" }, this.t("wish_ha_only")));
     }
@@ -885,6 +904,10 @@ class DevicePassportPanel extends HTMLElement {
     dl.append(h("dt", {}, this.t("if_ha_down")), h("dd", {}, access(p.if_ha_down, "ha")),
       h("dt", {}, this.t("if_lan_down")), h("dd", {}, access(p.if_lan_down, "lan")));
     card.append(dl);
+    card.append(h("details", { class: "legend" }, h("summary", {}, this.t("legend")),
+      h("div", { class: "muted hint" }, this.t("eco_hint")),
+      h("div", { class: "muted hint" }, this.t("oi_hint")),
+      h("div", { class: "muted hint" }, this.t("access_hint", { none: this.t("ha_only") }))));
     return card;
   }
 
@@ -1063,36 +1086,41 @@ class DevicePassportPanel extends HTMLElement {
 
     if (!passport && device?.suggested_offline_internet) p.offline_internet = device.suggested_offline_internet;
     p.ecosystems = [...(p.ecosystems || [])];
-    const ecoRows = h("div");
+    const ecoRows = h("div", { class: "checks" });
     const drawEco = () => {
       ecoRows.textContent = "";
       for (const eco of ECOSYSTEMS) {
         const current = p.ecosystems.find((e) => e.id === eco);
-        ecoRows.append(h("div", { class: "row" },
-          h("label", { class: "checks" }, h("input", { type: "checkbox", checked: !!current, onchange: (ev) => {
+        ecoRows.append(h("div", {},
+          h("label", {}, h("input", { type: "checkbox", checked: !!current, onchange: (ev) => {
             p.ecosystems = p.ecosystems.filter((e) => e.id !== eco);
             if (ev.target.checked) p.ecosystems.push({ id: eco, scope: "direct" });
             drawEco();
           } }), this.t(`eco_${eco}`)),
-          current ? h("select", { style: "width:auto", onchange: (ev) => { current.scope = ev.target.value; } },
+          current ? h("select", { class: "scope", onchange: (ev) => { current.scope = ev.target.value; } },
             ["direct", "bridge"].map((sc) => h("option", { value: sc, selected: current.scope === sc }, this.t(`scope_${sc}`)))) : ""));
       }
     };
     drawEco();
     form.append(h("div", { class: "card" }, h("h2", {}, this.t("resilience")),
-      h("label", {}, this.t("ecosystems")), ecoRows,
+      h("div", { class: "muted hint" }, this.t("res_intro")),
+      h("h3", {}, this.t("ecosystems")), h("div", { class: "muted hint" }, this.t("eco_hint")), ecoRows,
       device?.via_device_id ? h("div", { class: "checks" }, h("label", {}, h("input", { type: "checkbox", checked: !!p.ecosystem_no_inherit,
         onchange: (ev) => { p.ecosystem_no_inherit = ev.target.checked; } }), this.t("no_inherit"))) : "",
       h("div", { class: "grid2" },
-        h("div", {}, h("label", {}, this.t("eco_checked")), input("ecosystem_checked", "date")),
+        h("div", {}, h("label", {}, this.t("eco_checked")), input("ecosystem_checked", "date"),
+          h("div", { class: "muted hint" }, this.t("checked_hint"))),
         h("div", {}, h("label", {}, this.t("offline_internet")),
           h("select", { onchange: (ev) => { p.offline_internet = ev.target.value; } },
             OFFLINE.map((o) => h("option", { value: o, selected: (p.offline_internet || "") === o }, this.t(`oi_${o}`)))),
-          device?.suggested_offline_internet ? h("div", { class: "muted" }, this.t("suggested_oi", { v: this.t(`oi_${device.suggested_offline_internet}`) })) : "")),
+          device?.suggested_offline_internet ? h("div", { class: "muted" }, this.t("suggested_oi", { v: this.t(`oi_${device.suggested_offline_internet}`) })) : "",
+          h("div", { class: "muted hint" }, this.t("oi_hint")))),
       h("div", { class: "checks" }, h("label", {}, h("input", { type: "checkbox", checked: !!p.reflash_possible,
         onchange: (ev) => { p.reflash_possible = ev.target.checked; } }), this.t("reflash"))),
-      h("label", {}, this.t("if_ha_down")), this._accessEditor(p, "if_ha_down", HA_ACCESS),
-      h("label", {}, this.t("if_lan_down")), this._accessEditor(p, "if_lan_down", LAN_ACCESS)));
+      h("h3", {}, this.t("if_ha_down")), h("div", { class: "muted hint" }, this.t("access_hint", { none: this.t("ha_only") })),
+      this._accessEditor(p, "if_ha_down", HA_ACCESS),
+      h("h3", {}, this.t("if_lan_down")), h("div", { class: "muted hint" }, this.t("access_hint", { none: this.t("no_access") })),
+      this._accessEditor(p, "if_lan_down", LAN_ACCESS)));
 
     const field = (obj, key, type, placeholder) => h("input", { type, value: obj[key] ?? "", placeholder,
       oninput: (ev) => { obj[key] = ev.target.value; } });
