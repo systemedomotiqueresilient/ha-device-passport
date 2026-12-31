@@ -83,7 +83,7 @@ L'onglet **Envies** garde les produits que vous pensez acheter : pages du fabric
 
 Pour chaque appareil, la carte **Résilience** note ce qui fonctionne encore quand quelque chose tombe en panne. Device Passport ne garde que ce que vous saisissez : il ne surveille pas Internet, n'interroge jamais les appareils et n'est pas un dispositif d'alarme.
 
-- **Écosystèmes** : Maison d'Apple (HomeKit), Matter (Apple ou Google), Google Home, Alexa, SmartThings, autre ; *direct*, ou *en tant que pont* : les appareils derrière un pont héritent de ses écosystèmes, sauf si un appareil est marqué comme non exposé par son pont. Une date de dernière vérification peut être notée.
+- **Écosystèmes** : Maison d'Apple (HomeKit), Matter (Apple ou Google), Google Home, Alexa, SmartThings, autre ; *Cet appareil seul*, ou *Cet appareil et ceux qui passent par lui* pour un pont (Hue, Aqara…) : ses appareils reçoivent l'écosystème sans avoir à le cocher sur chacun, sauf si un appareil est marqué comme non exposé par son pont. Une date de dernière vérification peut être notée.
 - **Sans Internet** : fonctionne, dégradé, perdu ou inconnu ; suggéré d'après l'`iot_class` de l'intégration, toujours modifiable. *Contrôle local possible après reflashage* peut être coché.
 - **Si Home Assistant tombe** et **si le réseau local tombe** : les accès qui restent (Maison d'Apple, Google Home, assistant vocal, app du fabricant en local, commande physique ou liaison Zigbee directe, télécommande appairée au même pont…), ou *plus rien*. Laissé vide, l'appareil compte comme *à vérifier*, jamais comme un point faible.
 

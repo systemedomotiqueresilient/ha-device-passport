@@ -81,7 +81,7 @@ The **Wishes** tab keeps the products you are thinking of buying: manufacturer a
 
 For each device, the **Resilience** card records what still works when something fails. Device Passport only keeps what you enter: it never checks Internet, never talks to the devices, and is not an alarm.
 
-- **Ecosystems**: Apple Home (HomeKit), Matter (Apple or Google), Google Home, Alexa, SmartThings, other; *direct*, or *as a bridge*: the devices behind a bridge inherit its ecosystems, unless a device is marked as not exposed by its bridge. A "last checked" date can be kept.
+- **Ecosystems**: Apple Home (HomeKit), Matter (Apple or Google), Google Home, Alexa, SmartThings, other; *This device only*, or *This device and those that go through it* for a bridge (Hue, Aqara…): its devices get the ecosystem without ticking it on each one, unless a device is marked as not exposed by its bridge. A "last checked" date can be kept.
 - **Without Internet**: works, degraded, lost or unknown; suggested from the integration's `iot_class`, always editable. *Local control possible after reflashing* can be ticked.
 - **If Home Assistant is down** and **if the local network is down**: the ways that remain (Apple Home, Google Home, voice assistant, manufacturer app in local mode, physical control or Zigbee binding, remote paired to the same bridge…), or *nothing left*. Left empty, the device is counted as *to check*, never as a weak point.
 
